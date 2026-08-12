@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mis Medidas — MODAZZ</title>
+  <meta name="description" content="Registra tus medidas corporales para prendas personalizadas en MODAZZ.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--rosa:#e91e8c;--rosa-claro:#f06292;--negro:#1a1a1a;--negro-suave:#f8f8f8;--blanco:#ffffff;--gris-texto:#666666;--gris:#888888;--borde:#e5e5e5;--font-display:'Cormorant Garamond',Georgia,serif;--font-body:'Montserrat',sans-serif;--tr:0.3s ease}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:var(--font-body);background:#ffffff;color:#1a1a1a;font-size:14px;overflow-x:hidden}
+    a{text-decoration:none;color:inherit}
+    ul{list-style:none;padding:0;margin:0}
+
+    .loader_bg{position:fixed;inset:0;background:#ffffff;z-index:99999;display:flex;align-items:center;justify-content:center;transition:opacity .5s}
+    .loader_bg.hide{opacity:0;pointer-events:none}
+    .loader{width:48px;height:48px;border:3px solid rgba(233,30,140,.2);border-top-color:var(--rosa);border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    header{position:fixed;top:0;left:0;right:0;z-index:9000;transition:background .4s,box-shadow .4s}
+    header{background:rgba(0,0,0,0.55);backdrop-filter:blur(4px)}header.scrolled{background:#ffffff;box-shadow:0 2px 12px rgba(0,0,0,0.12)}header.scrolled .logo-text{color:#1a1a1a!important;text-shadow:none}header.scrolled .navbar-light .navbar-nav .nav-link{color:#1a1a1a!important;text-shadow:none}
+    .header{padding:18px 0}
+    .logo-text{font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing:4px;color:#ffffff;text-shadow:0 1px 6px rgba(0,0,0,0.5)}
+    .logo-text span{color:var(--rosa)}
+    .navbar-light .navbar-nav .nav-link{font-size:11px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#ffffff!important;padding:8px 14px!important;text-shadow:0 1px 4px rgba(0,0,0,0.5);transition:color var(--tr)}
+    .navbar-light .navbar-nav .nav-link:hover{color:var(--rosa)!important}
+
+    .page_hero{padding:150px 0 60px;text-align:center;background:linear-gradient(180deg,#f0f0f0 0%,#ffffff 100%)}
+    .page_hero h1{font-family:var(--font-display);font-size:52px;font-weight:700;color:#1a1a1a}
+    .page_hero h1 span{color:var(--rosa)}
+    .breadcrumb{background:transparent;justify-content:center;padding:12px 0 0;margin:0}
+    .breadcrumb-item,.breadcrumb-item a{color:var(--gris);font-size:11px}
+    .breadcrumb-item.active{color:var(--rosa)}
+    .breadcrumb-item+.breadcrumb-item::before{color:#cccccc}
+
+    .gold-line{display:block;width:40px;height:2px;background:var(--rosa);margin-bottom:16px}
+    .gold-line.center{margin:0 auto 16px}
+
+    .read_more{display:inline-block;font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:13px 30px;border:1px solid var(--rosa);color:var(--rosa);background:transparent;transition:all var(--tr);cursor:pointer}
+    .read_more:hover,.read_more.solid{background:var(--rosa);color:var(--negro)}
+    .read_more.solid:hover{background:transparent;color:var(--rosa)}
+
+    /* MEDIDAS PAGE */
+    .medidas-page{padding:80px 0 100px;background:#ffffff}
+
+    /* TABS */
+    .tabs-wrap{display:flex;border-bottom:1px solid #e8e8e8;margin-bottom:40px;overflow-x:auto}
+    .tab-btn{background:none;border:none;padding:12px 20px;font-family:var(--font-body);font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;cursor:pointer;color:#999999;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:all var(--tr)}
+    .tab-btn.active{color:var(--rosa);border-bottom-color:var(--rosa)}
+    .tab-pane{display:none}
+    .tab-pane.active{display:block}
+
+    /* FORM */
+    .form-section{margin-bottom:40px}
+    .section-label{font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--gris);margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid #eeeeee}
+    .medida-group{margin-bottom:24px}
+    .medida-group label{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#888888;margin-bottom:8px}
+    .medida-group label span{color:var(--rosa);font-size:10px}
+    .medida-input-wrap{position:relative}
+    .medida-input{width:100%;background:#ffffff;border:1px solid #e8e8e8;padding:12px 48px 12px 14px;color:#1a1a1a;font-family:var(--font-body);font-size:13px;outline:none;transition:border-color var(--tr)}
+    .medida-input:focus{border-color:var(--rosa)}
+    .medida-input::placeholder{color:#bbbbbb}
+    .medida-unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--gris-texto);letter-spacing:1px}
+    .medida-hint{font-size:10px;color:#999999;margin-top:6px;letter-spacing:.5px;line-height:1.5}
+
+    /* GUÍA VISUAL */
+    .guia-card{background:#f5f5f5;border:1px solid rgba(233,30,140,.12);padding:28px;margin-bottom:20px}
+    .guia-card h4{font-family:var(--font-display);font-size:20px;color:#1a1a1a;margin-bottom:12px}
+    .guia-card p{font-size:12px;color:var(--gris-texto);line-height:1.8}
+    .guia-step{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+    .guia-num{width:28px;height:28px;border:1px solid var(--rosa);color:var(--rosa);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .guia-text{font-size:12px;color:#555555;line-height:1.7}
+
+    /* FIGURA SVG / MANIQUÍ */
+    .figura-wrap{position:relative;text-align:center;margin-bottom:30px}
+    .figura-wrap svg{max-width:200px;margin:0 auto;overflow:visible}
+    .maniqui-base{fill:#e9e9e9;stroke:#9a9a9a;stroke-width:1.5}
+    .maniqui-linea{fill:#e9e9e9;stroke:#9a9a9a;stroke-width:1.5}
+    .maniqui-soporte{fill:#cfcfcf;stroke:#9a9a9a;stroke-width:1.5}
+    .punto-medida{fill:var(--rosa);stroke:#ffffff;stroke-width:1;cursor:pointer;transition:r .2s}
+    .punto-medida:hover{r:7}
+    .punto-label{fill:#c2185b;font-size:8px;font-family:'Montserrat',sans-serif;font-weight:600}
+
+    /* HISTORIAL */
+    .hist-card{background:#f5f5f5;border:1px solid #eeeeee;padding:20px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+    .hist-card h5{font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#1a1a1a;margin:0 0 4px}
+    .hist-card p{font-size:11px;color:var(--gris-texto);margin:0}
+    .hist-badge{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;background:rgba(233,30,140,.1);color:var(--rosa);border:1px solid rgba(233,30,140,.2)}
+    .btn-cargar{background:none;border:1px solid #e0e0e0;color:#999999;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:8px 16px;cursor:pointer;transition:all var(--tr)}
+    .btn-cargar:hover{border-color:var(--rosa);color:var(--rosa)}
+    .btn-eliminar{background:none;border:none;color:#cccccc;font-size:16px;cursor:pointer;transition:color var(--tr);padding:0 8px}
+    .btn-eliminar:hover{color:#e74c3c}
+
+    /* UNIDAD TOGGLE */
+    .unit-toggle{display:flex;border:1px solid #e0e0e0;margin-bottom:30px;width:fit-content}
+    .unit-btn{padding:8px 20px;background:transparent;border:none;font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;cursor:pointer;color:#aaaaaa;transition:all var(--tr)}
+    .unit-btn.active{background:rgba(233,30,140,.1);color:var(--rosa)}
+
+    /* SAVE BAR */
+    .save-bar{position:sticky;bottom:0;background:rgba(255,255,255,0.95);border-top:1px solid rgba(233,30,140,.15);padding:16px 0;z-index:100}
+
+    /* FOOTER */
+    footer{background:#ffffff}
+    .footer{padding:60px 0 0}
+    .location_icon{display:flex;justify-content:center;gap:60px;margin-bottom:40px}
+    .location_icon li{text-align:center;font-size:11px;letter-spacing:1px;color:var(--gris-texto)}
+    .location_icon li a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid rgba(233,30,140,.2);color:var(--rosa);font-size:16px;margin:0 auto 10px;transition:all var(--tr)}
+    .location_icon li a:hover{background:var(--rosa);color:var(--negro);border-color:var(--rosa)}
+    .copyright{border-top:1px solid #eeeeee;padding:20px 0;text-align:center}
+    .copyright p{font-size:11px;letter-spacing:1px;color:#bbbbbb;margin:0}
+
+    @media(max-width:767px){.page_hero h1{font-size:36px}.location_icon{gap:30px;flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+  <div class="loader_bg" id="loaderBg"><div class="loader"></div></div>
+
+  <header id="mainHeader">
+    <div class="header">
+      <div class="container-fluid px-4">
+        <div class="row align-items-center">
+          <div class="col-xl-3 col-lg-3 col-md-3 col-sm-4 col-6">
+            <a href="index.html" class="logo-text">MOD<span>AZZ</span></a>
+          </div>
+          <div class="col-xl-9 col-lg-9 col-md-9 col-sm-8 col-6">
+            <nav class="navigation navbar navbar-expand-md navbar-dark justify-content-end">
+              <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navMain" aria-label="Menú">
+                <span class="navbar-toggler-icon"></span>
+              </button>
+              <div class="collapse navbar-collapse" id="navMain">
+                <ul class="navbar-nav ml-auto">
+                  <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+                  <li class="nav-item active"><a class="nav-link" href="ropa.html">Catálogo de Productos</a></li>
+                  <li class="nav-item"><a class="nav-link" href="tienda.html">Carrito de Compras</a></li>
+                  <li class="nav-item"><a class="nav-link" href="pedidos.html">Pedidos</a></li>
+                  <li class="nav-item"><a class="nav-link" href="pagos.html">Pagos</a></li>
+                  <li class="nav-item ml-1">
+                    <a class="nav-link" href="index.html" style="border:1px solid var(--rosa);padding:6px 14px !important;font-size:10px !important;color:var(--rosa) !important;letter-spacing:2px;">
+                      <i class="fa fa-user"></i> Registro/Login
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page_hero">
+    <h1>Mis <span>Medidas</span></h1>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Inicio</a></li><li class="breadcrumb-item"><a href="tienda.html">Tienda</a></li><li class="breadcrumb-item active">Mis medidas</li></ol></nav>
+  </div>
+
+  <section class="medidas-page">
+    <div class="container">
+
+      <!-- ALERT SESION -->
+      <div id="alertSesion" style="display:none;background:rgba(233,30,140,.07);border:1px solid rgba(233,30,140,.2);padding:16px 20px;margin-bottom:30px;font-size:12px;color:#444444;">
+        <i class="fa fa-info-circle" style="color:var(--rosa);margin-right:8px;"></i>
+        <strong style="color:var(--rosa);">Inicia sesión</strong> para guardar tus medidas y usarlas en tus pedidos.
+        <a href="tienda.html" style="color:var(--rosa);text-decoration:underline;margin-left:8px;">Ir a la tienda →</a>
+      </div>
+
+      <div class="row mb-4">
+        <div class="col-md-8">
+          <span class="gold-line"></span>
+          <h2 style="font-family:var(--font-display);font-size:36px;color:#1a1a1a;margin-bottom:8px;">Perfil de medidas</h2>
+          <p style="color:var(--gris-texto);font-size:13px;">Registra tus medidas una sola vez y úsalas en todos tus pedidos para recibir prendas a tu talla exacta.</p>
+        </div>
+        <div class="col-md-4 text-md-right" style="display:flex;align-items:flex-start;justify-content:flex-end;flex-wrap:wrap;gap:10px;padding-top:10px;">
+          <div class="unit-toggle">
+            <button class="unit-btn active" onclick="cambiarUnidad('cm',this)">CM</button>
+            <button class="unit-btn" onclick="cambiarUnidad('in',this)">IN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div class="tabs-wrap">
+        <button class="tab-btn active" onclick="showTab('damas',this)"><i class="fa fa-female"></i> Damas</button>
+        <button class="tab-btn" onclick="showTab('caballeros',this)"><i class="fa fa-male"></i> Caballeros</button>
+        <button class="tab-btn" onclick="showTab('ninos',this)"><i class="fa fa-child"></i> Niños</button>
+        <button class="tab-btn" onclick="showTab('historial',this)"><i class="fa fa-history"></i> Historial</button>
+        <button class="tab-btn" onclick="showTab('guia',this)"><i class="fa fa-question-circle"></i> Guía</button>
+      </div>
+
+      <!-- TAB DAMAS -->
+      <div class="tab-pane active" id="tab-damas">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <!-- Figura corporal SVG -->
+            <div class="guia-card">
+              <h4><i class="fa fa-female" style="color:var(--rosa);margin-right:8px;"></i>Guía de medición</h4>
+              <div class="figura-wrap" style="padding:20px 0;">
+                <svg viewBox="0 0 120 300" xmlns="http://www.w3.org/2000/svg" style="max-width:160px;">
+                  <!-- Soporte/base del maniquí -->
+                  <ellipse class="maniqui-soporte" cx="60" cy="284" rx="34" ry="6"/>
+                  <rect class="maniqui-soporte" x="57" y="240" width="6" height="44"/>
+                  <!-- Cabeza -->
+                  <ellipse class="maniqui-base" cx="60" cy="22" rx="18" ry="20"/>
+                  <!-- Cuello -->
+                  <rect class="maniqui-base" x="53" y="40" width="14" height="14"/>
+                  <!-- Torso -->
+                  <path class="maniqui-base" d="M30,54 Q25,68 28,110 Q35,130 60,132 Q85,130 92,110 Q95,68 90,54 Q75,48 60,48 Q45,48 30,54Z"/>
+                  <!-- Cintura -->
+                  <ellipse cx="60" cy="100" rx="22" ry="5" fill="none" stroke="rgba(233,30,140,0.4)" stroke-width="1" stroke-dasharray="4,2"/>
+                  <!-- Cadera -->
+                  <ellipse cx="60" cy="128" rx="28" ry="6" fill="none" stroke="rgba(233,30,140,0.4)" stroke-width="1" stroke-dasharray="4,2"/>
+                  <!-- Brazos -->
+                  <path class="maniqui-linea" d="M30,54 Q15,80 18,115 Q17,122 24,123 Q31,122 30,115 Q33,82 38,58Z"/>
+                  <path class="maniqui-linea" d="M90,54 Q105,80 102,115 Q103,122 96,123 Q89,122 90,115 Q87,82 82,58Z"/>
+                  <!-- Piernas -->
+                  <path class="maniqui-linea" d="M40,132 Q36,175 38,230 Q38,236 46,236 Q52,236 51,230 Q53,178 58,134Z"/>
+                  <path class="maniqui-linea" d="M80,132 Q84,175 82,230 Q82,236 74,236 Q68,236 69,230 Q67,178 62,134Z"/>
+                  <!-- Puntos medida -->
+                  <circle class="punto-medida" cx="60" cy="68" r="5"><title>Busto</title></circle>
+                  <circle class="punto-medida" cx="60" cy="100" r="5"><title>Cintura</title></circle>
+                  <circle class="punto-medida" cx="60" cy="128" r="5"><title>Cadera</title></circle>
+                  <circle class="punto-medida" cx="22" cy="118" r="5"><title>Largo brazo</title></circle>
+                  <circle class="punto-medida" cx="60" cy="180" r="5"><title>Largo pierna</title></circle>
+                  <!-- Etiquetas -->
+                  <text class="punto-label" x="69" y="71">Busto</text>
+                  <text class="punto-label" x="69" y="103">Cintura</text>
+                  <text class="punto-label" x="69" y="131">Cadera</text>
+                  <text class="punto-label" x="2" y="116">Brazo</text>
+                  <text class="punto-label" x="69" y="183">Pierna</text>
+                </svg>
+              </div>
+              <p style="font-size:11px;color:#999999;text-align:center;letter-spacing:1px;">Haz clic en los puntos rosados para ver cada medida</p>
+            </div>
+          </div>
+
+          <div class="col-lg-8">
+            <div class="form-section">
+              <p class="section-label">Medidas superiores</p>
+              <div class="row">
+                <div class="col-md-6"><div class="medida-group"><label>Busto <span>Punto más ancho del pecho</span></label><div class="medida-input-wrap"><input class="medida-input" id="d_busto" type="number" placeholder="Ej: 90" min="50" max="150"><span class="medida-unit" id="u_d_busto">cm</span></div><p class="medida-hint">Mide alrededor de la parte más prominente del pecho, sin apretar.</p></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Contorno pecho <span>Bajo el pecho</span></label><div class="medida-input-wrap"><input class="medida-input" id="d_pecho" type="number" placeholder="Ej: 82" min="50" max="140"><span class="medida-unit" id="u_d_pecho">cm</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Hombros <span>De hombro a hombro</span></label><div class="medida-input-wrap"><input class="medida-input" id="d_hombros" type="number" placeholder="Ej: 38" min="25" max="60"><span class="medida-unit" id="u_d_hombros">cm</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Escote a cintura <span>Largo del torso</span></label><div class="medida-input-wrap"><input class="medida-input" id="d_escote_cintura" type="number" placeholder="Ej: 42" min="20" max="70"><span class="medida-unit" id="u_d_escote_cintura">cm</span></div></div></div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <p class="section-label">Cintura y cadera</p>
+              <div class="row">
+                <div class="col-md-6"><div class="medida-group"><label>Cintura <span>Punto más estrecho</span></label><div class="medida-input-wrap"><input class="medida-input" id="d_cintura" type="number" placeholder="Ej: 70" min="40" max="130"><span class="medida-unit" id="u_d_cintura">cm</span></div><p class="medida-hint">Mide en la parte más estrecha de tu torso, generalmente sobre el ombligo.</p></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Cadera <span>Punto más ancho</span></label><div class="medida-input-wrap"><input class="medida-input" id="d_cadera" type="number" placeholder="Ej: 96" min="60" max="160"><span class="medida-unit" id="u_d_cadera">cm</span></div></div></div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <p class="section-label">Largos y tallas</p>
+              <div class="row">
+                <div class="col-md-6"><div class="medida-group"><label>Largo de manga <span>Hombro a muñeca</span></label><div class="medida-input-wrap"><input class="medida-input" id="d_manga" type="number" placeholder="Ej: 60" min="40" max="90"><span class="medida-unit" id="u_d_manga">cm</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Largo de pierna <span>Entrepierna al tobillo</span></label><div class="medida-input-wrap"><input class="medida-input" id="d_pierna" type="number" placeholder="Ej: 78" min="50" max="110"><span class="medida-unit" id="u_d_pierna">cm</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Talla calzado</label><div class="medida-input-wrap"><input class="medida-input" id="d_calzado" type="number" placeholder="Ej: 37" min="30" max="48"></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Peso aproximado</label><div class="medida-input-wrap"><input class="medida-input" id="d_peso" type="number" placeholder="Ej: 58"><span class="medida-unit">kg</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Altura</label><div class="medida-input-wrap"><input class="medida-input" id="d_altura" type="number" placeholder="Ej: 165"><span class="medida-unit">cm</span></div></div></div>
+                <div class="col-md-6">
+                  <div class="medida-group">
+                    <label>Talla habitual</label>
+                    <select class="medida-input" id="d_talla" style="padding:12px 14px;">
+                      <option value="">-- Seleccionar --</option>
+                      <option value="XS">XS</option>
+                      <option value="S">S</option>
+                      <option value="M">M</option>
+                      <option value="L">L</option>
+                      <option value="XL">XL</option>
+                      <option value="XXL">XXL</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <p class="section-label">Notas de personalización</p>
+              <textarea class="medida-input" id="d_notas" rows="3" placeholder="Ej: Prefiero mangas más largas, espalda amplia, sin forro interior..."></textarea>
+            </div>
+
+            <div id="talla-sugerida-damas" style="display:none;background:rgba(233,30,140,.07);border:1px solid rgba(233,30,140,.2);padding:16px 20px;margin-bottom:20px;">
+              <p style="margin:0;font-size:12px;color:#444444;">Talla sugerida según tus medidas: <strong id="talla-calc-damas" style="color:var(--rosa);font-size:16px;margin-left:8px;"></strong></p>
+            </div>
+
+            <button class="read_more solid" onclick="guardarMedidas('damas')" style="margin-right:12px;">
+              <i class="fa fa-save"></i> Guardar medidas
+            </button>
+            <button class="read_more" onclick="limpiarForm('damas')">Limpiar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB CABALLEROS -->
+      <div class="tab-pane" id="tab-caballeros">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <div class="guia-card">
+              <h4><i class="fa fa-male" style="color:var(--rosa);margin-right:8px;"></i>Medidas caballero</h4>
+              <div class="figura-wrap" style="padding:20px 0;">
+                <svg viewBox="0 0 120 300" xmlns="http://www.w3.org/2000/svg" style="max-width:160px;">
+                  <!-- Soporte/base del maniquí -->
+                  <ellipse class="maniqui-soporte" cx="60" cy="286" rx="36" ry="6"/>
+                  <rect class="maniqui-soporte" x="57" y="240" width="6" height="46"/>
+                  <!-- Cabeza -->
+                  <ellipse class="maniqui-base" cx="60" cy="22" rx="18" ry="20"/>
+                  <!-- Cuello -->
+                  <rect class="maniqui-base" x="53" y="40" width="14" height="12"/>
+                  <!-- Torso -->
+                  <path class="maniqui-base" d="M28,52 Q22,70 25,112 Q32,134 60,136 Q88,134 95,112 Q98,70 92,52 Q75,46 60,46 Q45,46 28,52Z"/>
+                  <!-- Cintura -->
+                  <ellipse cx="60" cy="105" rx="26" ry="5" fill="none" stroke="rgba(233,30,140,0.4)" stroke-width="1" stroke-dasharray="4,2"/>
+                  <!-- Brazos -->
+                  <path class="maniqui-linea" d="M28,52 Q12,82 15,118 Q14,125 21,126 Q28,125 27,118 Q31,84 36,56Z"/>
+                  <path class="maniqui-linea" d="M92,52 Q108,82 105,118 Q106,125 99,126 Q92,125 93,118 Q89,84 84,56Z"/>
+                  <!-- Piernas -->
+                  <path class="maniqui-linea" d="M38,136 Q34,178 36,232 Q36,238 44,238 Q50,238 49,232 Q51,180 58,138Z"/>
+                  <path class="maniqui-linea" d="M82,136 Q86,178 84,232 Q84,238 76,238 Q70,238 71,232 Q69,180 62,138Z"/>
+                  <!-- Puntos medida -->
+                  <circle class="punto-medida" cx="60" cy="70" r="5"><title>Pecho</title></circle>
+                  <circle class="punto-medida" cx="60" cy="105" r="5"><title>Cintura</title></circle>
+                  <circle class="punto-medida" cx="20" cy="121" r="5"><title>Largo brazo</title></circle>
+                  <circle class="punto-medida" cx="60" cy="184" r="5"><title>Largo pierna</title></circle>
+                  <!-- Etiquetas -->
+                  <text class="punto-label" x="69" y="73">Pecho</text>
+                  <text class="punto-label" x="69" y="108">Cintura</text>
+                  <text class="punto-label" x="0" y="119">Brazo</text>
+                  <text class="punto-label" x="69" y="187">Pierna</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="form-section">
+              <p class="section-label">Torso</p>
+              <div class="row">
+                <div class="col-md-6"><div class="medida-group"><label>Pecho <span>Parte más ancha</span></label><div class="medida-input-wrap"><input class="medida-input" id="c_pecho" type="number" placeholder="Ej: 100" min="60" max="160"><span class="medida-unit" id="u_c_pecho">cm</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Cintura <span>Punto más estrecho</span></label><div class="medida-input-wrap"><input class="medida-input" id="c_cintura" type="number" placeholder="Ej: 84" min="50" max="150"><span class="medida-unit" id="u_c_cintura">cm</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Cadera</label><div class="medida-input-wrap"><input class="medida-input" id="c_cadera" type="number" placeholder="Ej: 98" min="60" max="160"><span class="medida-unit" id="u_c_cadera">cm</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Hombros</label><div class="medida-input-wrap"><input class="medida-input" id="c_hombros" type="number" placeholder="Ej: 46" min="30" max="70"><span class="medida-unit" id="u_c_hombros">cm</span></div></div></div>
+              </div>
+            </div>
+            <div class="form-section">
+              <p class="section-label">Largos y tallas</p>
+              <div class="row">
+                <div class="col-md-6"><div class="medida-group"><label>Largo de manga</label><div class="medida-input-wrap"><input class="medida-input" id="c_manga" type="number" placeholder="Ej: 65" min="45" max="95"><span class="medida-unit" id="u_c_manga">cm</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Largo de pierna</label><div class="medida-input-wrap"><input class="medida-input" id="c_pierna" type="number" placeholder="Ej: 82" min="55" max="115"><span class="medida-unit" id="u_c_pierna">cm</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Cuello (camisa)</label><div class="medida-input-wrap"><input class="medida-input" id="c_cuello" type="number" placeholder="Ej: 38" min="28" max="55"><span class="medida-unit" id="u_c_cuello">cm</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Talla calzado</label><div class="medida-input-wrap"><input class="medida-input" id="c_calzado" type="number" placeholder="Ej: 42" min="35" max="50"></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Altura</label><div class="medida-input-wrap"><input class="medida-input" id="c_altura" type="number" placeholder="Ej: 175"><span class="medida-unit">cm</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Peso</label><div class="medida-input-wrap"><input class="medida-input" id="c_peso" type="number" placeholder="Ej: 78"><span class="medida-unit">kg</span></div></div></div>
+                <div class="col-md-6">
+                  <div class="medida-group">
+                    <label>Talla habitual</label>
+                    <select class="medida-input" id="c_talla" style="padding:12px 14px;">
+                      <option value="">-- Seleccionar --</option>
+                      <option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-section">
+              <p class="section-label">Notas de personalización</p>
+              <textarea class="medida-input" id="c_notas" rows="3" placeholder="Ej: Prefiero fit holgado, cuello alto, sin bolsillos..."></textarea>
+            </div>
+            <div id="talla-sugerida-caballeros" style="display:none;background:rgba(233,30,140,.07);border:1px solid rgba(233,30,140,.2);padding:16px 20px;margin-bottom:20px;">
+              <p style="margin:0;font-size:12px;color:#444444;">Talla sugerida: <strong id="talla-calc-caballeros" style="color:var(--rosa);font-size:16px;margin-left:8px;"></strong></p>
+            </div>
+            <button class="read_more solid" onclick="guardarMedidas('caballeros')" style="margin-right:12px;"><i class="fa fa-save"></i> Guardar medidas</button>
+            <button class="read_more" onclick="limpiarForm('caballeros')">Limpiar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB NIÑOS -->
+      <div class="tab-pane" id="tab-ninos">
+        <div class="row">
+          <div class="col-lg-8 offset-lg-2">
+            <div class="form-section">
+              <p class="section-label">Datos del niño / niña</p>
+              <div class="row">
+                <div class="col-md-6"><div class="medida-group"><label>Nombre del niño/a</label><input class="medida-input" id="n_nombre" type="text" placeholder="Nombre"></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Edad</label><div class="medida-input-wrap"><input class="medida-input" id="n_edad" type="number" placeholder="Ej: 8" min="1" max="16"><span class="medida-unit">años</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Altura</label><div class="medida-input-wrap"><input class="medida-input" id="n_altura" type="number" placeholder="Ej: 130"><span class="medida-unit">cm</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Peso</label><div class="medida-input-wrap"><input class="medida-input" id="n_peso" type="number" placeholder="Ej: 30"><span class="medida-unit">kg</span></div></div></div>
+              </div>
+            </div>
+            <div class="form-section">
+              <p class="section-label">Medidas corporales</p>
+              <div class="row">
+                <div class="col-md-6"><div class="medida-group"><label>Pecho</label><div class="medida-input-wrap"><input class="medida-input" id="n_pecho" type="number" placeholder="Ej: 68" min="40" max="110"><span class="medida-unit" id="u_n_pecho">cm</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Cintura</label><div class="medida-input-wrap"><input class="medida-input" id="n_cintura" type="number" placeholder="Ej: 58" min="35" max="100"><span class="medida-unit" id="u_n_cintura">cm</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Cadera</label><div class="medida-input-wrap"><input class="medida-input" id="n_cadera" type="number" placeholder="Ej: 70" min="40" max="110"><span class="medida-unit" id="u_n_cadera">cm</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Largo pierna</label><div class="medida-input-wrap"><input class="medida-input" id="n_pierna" type="number" placeholder="Ej: 55" min="30" max="85"><span class="medida-unit" id="u_n_pierna">cm</span></div></div></div>
+                <div class="col-md-6"><div class="medida-group"><label>Talla calzado</label><div class="medida-input-wrap"><input class="medida-input" id="n_calzado" type="number" placeholder="Ej: 31" min="18" max="42"></div></div></div>
+              </div>
+            </div>
+            <div class="form-section">
+              <p class="section-label">Notas adicionales</p>
+              <textarea class="medida-input" id="n_notas" rows="3" placeholder="Ej: Le gustan los colores vivos, prefiere ropa holgada..."></textarea>
+            </div>
+            <div id="talla-sugerida-ninos" style="display:none;background:rgba(233,30,140,.07);border:1px solid rgba(233,30,140,.2);padding:16px 20px;margin-bottom:20px;">
+              <p style="margin:0;font-size:12px;color:#444444;">Talla sugerida: <strong id="talla-calc-ninos" style="color:var(--rosa);font-size:16px;margin-left:8px;"></strong></p>
+            </div>
+            <button class="read_more solid" onclick="guardarMedidas('ninos')" style="margin-right:12px;"><i class="fa fa-save"></i> Guardar medidas</button>
+            <button class="read_more" onclick="limpiarForm('ninos')">Limpiar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB HISTORIAL -->
+      <div class="tab-pane" id="tab-historial">
+        <div class="row">
+          <div class="col-lg-8 offset-lg-2">
+            <p id="historialIntro" style="font-size:11px;color:var(--gris-texto);letter-spacing:1px;margin-bottom:24px;">Todos los perfiles de medidas guardados en este dispositivo.</p>
+            <div id="historialLista">
+              <p style="color:#cccccc;font-size:12px;text-align:center;padding:40px 0;">No hay medidas guardadas aún.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB GUÍA -->
+      <div class="tab-pane" id="tab-guia">
+        <div class="row">
+          <div class="col-lg-8 offset-lg-2">
+            <div class="guia-card" style="margin-bottom:20px;">
+              <h4>¿Cómo tomar mis medidas correctamente?</h4>
+              <p style="margin-bottom:20px;">Para obtener prendas con el ajuste perfecto, sigue estos pasos:</p>
+              <div class="guia-step"><div class="guia-num">1</div><p class="guia-text"><strong style="color:#1a1a1a;">Usa una cinta métrica flexible.</strong> Evita las cintas rígidas de costura. Si no tienes, una cuerda y una regla funcionan.</p></div>
+              <div class="guia-step"><div class="guia-num">2</div><p class="guia-text"><strong style="color:#1a1a1a;">Mide sobre ropa interior ajustada</strong> o directamente sobre la piel. No midas sobre ropa gruesa.</p></div>
+              <div class="guia-step"><div class="guia-num">3</div><p class="guia-text"><strong style="color:#1a1a1a;">Mantén la postura erguida</strong> y natural. No infles el pecho ni metas el estómago.</p></div>
+              <div class="guia-step"><div class="guia-num">4</div><p class="guia-text"><strong style="color:#1a1a1a;">La cinta debe quedar horizontal</strong> y ajustada sin apretar. Debes poder introducir un dedo entre la cinta y tu cuerpo.</p></div>
+              <div class="guia-step"><div class="guia-num">5</div><p class="guia-text"><strong style="color:#1a1a1a;">Pide ayuda</strong> si es posible. Es más fácil medir con otra persona, especialmente para la espalda.</p></div>
+            </div>
+
+            <div class="guia-card">
+              <h4>Referencia de tallas MODAZZ</h4>
+              <div style="overflow-x:auto;">
+                <table style="width:100%;font-size:12px;border-collapse:collapse;margin-top:8px;">
+                  <thead><tr style="border-bottom:1px solid rgba(233,30,140,.2);">
+                    <th style="padding:10px 8px;text-align:left;color:var(--rosa);font-weight:600;letter-spacing:1px;font-size:10px;">TALLA</th>
+                    <th style="padding:10px 8px;text-align:center;color:var(--gris-texto);font-weight:500;">Busto/Pecho</th>
+                    <th style="padding:10px 8px;text-align:center;color:var(--gris-texto);font-weight:500;">Cintura</th>
+                    <th style="padding:10px 8px;text-align:center;color:var(--gris-texto);font-weight:500;">Cadera</th>
+                  </tr></thead>
+                  <tbody id="tablaReferencia">
+                    <tr style="border-bottom:1px solid #eeeeee;"><td style="padding:9px 8px;color:var(--rosa);">XS</td><td style="padding:9px 8px;text-align:center;color:#555555;">76–80</td><td style="padding:9px 8px;text-align:center;color:#555555;">60–64</td><td style="padding:9px 8px;text-align:center;color:#555555;">84–88</td></tr>
+                    <tr style="border-bottom:1px solid #eeeeee;"><td style="padding:9px 8px;color:var(--rosa);">S</td><td style="padding:9px 8px;text-align:center;color:#555555;">80–84</td><td style="padding:9px 8px;text-align:center;color:#555555;">64–68</td><td style="padding:9px 8px;text-align:center;color:#555555;">88–92</td></tr>
+                    <tr style="border-bottom:1px solid #eeeeee;"><td style="padding:9px 8px;color:var(--rosa);">M</td><td style="padding:9px 8px;text-align:center;color:#555555;">84–90</td><td style="padding:9px 8px;text-align:center;color:#555555;">68–74</td><td style="padding:9px 8px;text-align:center;color:#555555;">92–98</td></tr>
+                    <tr style="border-bottom:1px solid #eeeeee;"><td style="padding:9px 8px;color:var(--rosa);">L</td><td style="padding:9px 8px;text-align:center;color:#555555;">90–98</td><td style="padding:9px 8px;text-align:center;color:#555555;">74–82</td><td style="padding:9px 8px;text-align:center;color:#555555;">98–106</td></tr>
+                    <tr style="border-bottom:1px solid #eeeeee;"><td style="padding:9px 8px;color:var(--rosa);">XL</td><td style="padding:9px 8px;text-align:center;color:#555555;">98–106</td><td style="padding:9px 8px;text-align:center;color:#555555;">82–90</td><td style="padding:9px 8px;text-align:center;color:#555555;">106–114</td></tr>
+                    <tr><td style="padding:9px 8px;color:var(--rosa);">XXL</td><td style="padding:9px 8px;text-align:center;color:#555555;">106–116</td><td style="padding:9px 8px;text-align:center;color:#555555;">90–100</td><td style="padding:9px 8px;text-align:center;color:#555555;">114–124</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p style="font-size:10px;color:#999999;margin-top:12px;letter-spacing:1px;">Medidas en centímetros. Para tallas entre rangos, recomendamos la talla mayor.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-8 offset-md-2">
+            <ul class="location_icon">
+              <li><a href="#"><i class="fa fa-map-marker"></i></a><br>Cali cale del cauca </li>
+              <li><a href="https://wa.me/573219720497" target="_blank"><i class="fa fa-whatsapp"></i></a><br>+57 321 972 0497</li>
+              <li><a href="mailto:hola@modazz.co"><i class="fa fa-envelope"></i></a><br>hola@modazz.co</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="copyright"><div class="container"><p>© 2026 MODAZZ. Todos los derechos reservados.</p></div></div>
+    </div>
+  </footer>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+  var unidad='cm';
+  var camposCm={d_busto:null,d_pecho:null,d_hombros:null,d_escote_cintura:null,d_cintura:null,d_cadera:null,d_manga:null,d_pierna:null,c_pecho:null,c_cintura:null,c_cadera:null,c_hombros:null,c_manga:null,c_pierna:null,c_cuello:null,n_pecho:null,n_cintura:null,n_cadera:null,n_pierna:null};
+
+  function showTab(t,btn){
+    document.querySelectorAll('.tab-pane').forEach(function(p){p.classList.remove('active');});
+    document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+    document.getElementById('tab-'+t).classList.add('active');
+    btn.classList.add('active');
+    if(t==='historial')renderHistorial();
+  }
+
+  function cambiarUnidad(u,btn){
+    unidad=u;
+    document.querySelectorAll('.unit-btn').forEach(function(b){b.classList.remove('active');});
+    btn.classList.add('active');
+    var factor=u==='in'?0.3937:2.54;
+    Object.keys(camposCm).forEach(function(id){
+      var el=document.getElementById(id);
+      var span=document.getElementById('u_'+id);
+      if(!el)return;
+      if(span)span.textContent=u;
+      if(el.value){
+        var v=parseFloat(el.value);
+        if(camposCm[id]===null)camposCm[id]=u==='in'?v:v;
+        el.value=u==='in'?Math.round(v*0.3937*10)/10:Math.round(v*2.54*10)/10;
+      }
+    });
+  }
+
+  /* ===== GUARDAR ===== */
+  function guardarMedidas(tipo){
+    var campos={};
+    var prefijo=tipo==='damas'?'d_':tipo==='caballeros'?'c_':'n_';
+    document.querySelectorAll('#tab-'+tipo+' .medida-input').forEach(function(el){
+      if(el.id)campos[el.id]=el.value;
+    });
+    var sesion=getSesion();
+    var key='modazz_medidas_'+tipo+(sesion?'_'+sesion.email:'');
+    var data=JSON.parse(localStorage.getItem('modazz_medidas')||'[]');
+    var existing=data.findIndex(function(m){return m.tipo===tipo&&m.usuario===(sesion?sesion.email:'guest');});
+    var entry={tipo:tipo,usuario:sesion?sesion.email:'guest',fecha:new Date().toLocaleDateString('es-CO'),unidad:unidad,campos:campos};
+    if(existing>-1)data[existing]=entry;else data.push(entry);
+    localStorage.setItem('modazz_medidas',JSON.stringify(data));
+    calcularTalla(tipo,campos);
+    mostrarToast('Medidas de '+tipo+' guardadas correctamente.');
+  }
+
+  function limpiarForm(tipo){
+    document.querySelectorAll('#tab-'+tipo+' .medida-input').forEach(function(el){el.value='';});
+    document.getElementById('talla-sugerida-'+tipo).style.display='none';
+  }
+
+  /* ===== CALCULAR TALLA ===== */
+  function calcularTalla(tipo,campos){
+    var tallas=['XS','S','M','L','XL','XXL'];
+    var tablas={damas:[[80,64,88],[84,68,92],[90,74,98],[98,82,106],[106,90,114],[116,100,124]],caballeros:[[88,74,92],[92,78,96],[98,84,102],[106,92,110],[114,100,118],[122,108,126]]};
+    var pecho=parseFloat(campos[tipo==='damas'?'d_busto':tipo==='caballeros'?'c_pecho':'n_pecho'])||0;
+    if(!pecho)return;
+    var sugerida='XXL';
+    if(tipo!=='ninos'&&tablas[tipo]){
+      tablas[tipo].forEach(function(r,i){if(pecho<=r[0]&&sugerida==='XXL')sugerida=tallas[i];});
+    } else if(tipo==='ninos'){
+      var edad=parseInt(campos.n_edad)||0;
+      if(edad<=4)sugerida='4';else if(edad<=6)sugerida='6';else if(edad<=8)sugerida='8';else if(edad<=10)sugerida='10';else sugerida='12';
+    }
+    var el=document.getElementById('talla-sugerida-'+tipo);
+    el.style.display='block';
+    document.getElementById('talla-calc-'+tipo).textContent=sugerida;
+  }
+
+  /* ===== HISTORIAL ===== */
+  var historialVista=[];
+
+  function renderHistorial(){
+    var sesion=getSesion();
+    var admin=esAdmin();
+    var dataFull=JSON.parse(localStorage.getItem('modazz_medidas')||'[]');
+    var lista=document.getElementById('historialLista');
+    var intro=document.getElementById('historialIntro');
+
+    var indexado=dataFull.map(function(m,i){return{realIndex:i,entry:m};});
+    var visibles=admin?indexado:indexado.filter(function(x){return x.entry.usuario===(sesion?sesion.email:'guest');});
+    historialVista=visibles;
+
+    if(intro)intro.textContent=admin?'Perfiles de medidas de todos los clientes.':'Tus perfiles de medidas guardados en este dispositivo.';
+
+    if(!visibles.length){lista.innerHTML='<p style="color:#cccccc;font-size:12px;text-align:center;padding:40px 0;">'+(admin?'No hay medidas guardadas en el sistema.':'No hay medidas guardadas aún.')+'</p>';return;}
+    lista.innerHTML=visibles.map(function(x,i){
+      var m=x.entry;
+      var lineaUsuario=admin?' · Usuario: '+(m.usuario==='guest'?'Sin sesión':m.usuario):'';
+      return '<div class="hist-card">'
+        +'<div><h5>'+m.tipo.charAt(0).toUpperCase()+m.tipo.slice(1)+(m.campos.n_nombre?' — '+m.campos.n_nombre:'')+'</h5>'
+        +'<p>Guardado: '+m.fecha+' · '+m.unidad+lineaUsuario+'</p></div>'
+        +'<div style="display:flex;gap:8px;align-items:center;">'
+        +'<span class="hist-badge">'+m.tipo+'</span>'
+        +'<button class="btn-cargar" onclick="cargarMedidas('+i+')"><i class="fa fa-upload"></i> Cargar</button>'
+        +'<button class="btn-eliminar" onclick="eliminarMedidas('+i+')"><i class="fa fa-trash"></i></button>'
+        +'</div></div>';
+    }).join('');
+  }
+  function cargarMedidas(idx){
+    var x=historialVista[idx];if(!x)return;
+    var m=x.entry;
+    var tipo=m.tipo;
+    Object.keys(m.campos).forEach(function(id){var el=document.getElementById(id);if(el)el.value=m.campos[id];});
+    document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');if(b.textContent.toLowerCase().indexOf(tipo)>-1)b.classList.add('active');});
+    document.querySelectorAll('.tab-pane').forEach(function(p){p.classList.remove('active');});
+    document.getElementById('tab-'+tipo).classList.add('active');
+    mostrarToast('Medidas de '+tipo+' cargadas.');
+  }
+  function eliminarMedidas(idx){
+    var x=historialVista[idx];if(!x)return;
+    var data=JSON.parse(localStorage.getItem('modazz_medidas')||'[]');
+    data.splice(x.realIndex,1);
+    localStorage.setItem('modazz_medidas',JSON.stringify(data));
+    renderHistorial();
+    mostrarToast('Medidas eliminadas.');
+  }
+
+  /* ===== HELPERS ===== */
+  function getSesion(){try{return JSON.parse(localStorage.getItem('modazz_sesion')||'null');}catch(e){return null;}}
+  function esAdmin(){var s=getSesion();return !!(s&&s.rol==='Administrador');}
+  function mostrarToast(m){var t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--rosa);color:#fff;font-family:var(--font-body);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:14px 28px;z-index:99999;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,0.15);';document.body.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .5s';},3000);setTimeout(function(){t.remove();},3600);}
+
+  window.addEventListener('load',function(){var l=document.getElementById('loaderBg');l.classList.add('hide');setTimeout(function(){l.style.display='none';},600);});
+  window.addEventListener('scroll',function(){document.getElementById('mainHeader').classList.toggle('scrolled',window.scrollY>60);});
+  document.addEventListener('DOMContentLoaded',function(){
+    var sesion=getSesion();
+    if(!sesion)document.getElementById('alertSesion').style.display='block';
+    var guardadas=JSON.parse(localStorage.getItem('modazz_medidas')||'[]');
+    var misMedidas=guardadas.filter(function(m){return m.usuario===(sesion?sesion.email:'guest');});
+    if(misMedidas.length){
+      ['damas','caballeros','ninos'].forEach(function(tipo){
+        var m=misMedidas.find(function(x){return x.tipo===tipo;});
+        if(m)Object.keys(m.campos).forEach(function(id){var el=document.getElementById(id);if(el)el.value=m.campos[id];});
+      });
+    }
+  });
+  </script>
+  <script src="/MODAZZ/js/medidas-db.js"></script>
+</body>
+</html>

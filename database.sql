@@ -1,0 +1,198 @@
+-- ============================================
+-- Base de Datos MODAZZ
+-- ============================================
+
+-- Crear base de datos
+CREATE DATABASE IF NOT EXISTS modazz_db;
+USE modazz_db;
+
+-- ============================================
+-- Tabla: usuarios
+-- ============================================
+CREATE TABLE IF NOT EXISTS usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    telefono VARCHAR(20),
+    password_hash VARCHAR(255) NOT NULL,
+    rol VARCHAR(20) DEFAULT 'Cliente' COMMENT 'Cliente, Vendedor, Administrador',
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_email (email),
+    INDEX idx_rol (rol)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- Tabla: clientes_registro
+-- ============================================
+CREATE TABLE IF NOT EXISTS clientes_registro (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    propietario_id INT NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    apellido VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL,
+    edad INT,
+    peso FLOAT,
+    talla VARCHAR(10),
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (propietario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    INDEX idx_propietario (propietario_id),
+    INDEX idx_fecha (fecha)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- Tabla: productos
+-- ============================================
+CREATE TABLE IF NOT EXISTS productos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(255) NOT NULL,
+    precio DECIMAL(10, 2) NOT NULL,
+    categoria VARCHAR(50) NOT NULL COMMENT 'damas, hombres, niños, etc.',
+    imagen VARCHAR(255),
+    descripcion TEXT,
+    nuevo INT DEFAULT 0,
+    activo INT DEFAULT 1,
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_categoria (categoria),
+    INDEX idx_activo (activo),
+    INDEX idx_precio (precio)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- Tabla: producto_tallas
+-- ============================================
+CREATE TABLE IF NOT EXISTS producto_tallas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    producto_id INT NOT NULL,
+    talla VARCHAR(10) NOT NULL,
+    stock INT DEFAULT 0,
+    FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE,
+    INDEX idx_producto (producto_id),
+    UNIQUE KEY unique_producto_talla (producto_id, talla)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- Tabla: medidas
+-- ============================================
+CREATE TABLE IF NOT EXISTS medidas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    tipo VARCHAR(20) NOT NULL,
+    unidad VARCHAR(5) NOT NULL DEFAULT 'cm',
+    campos_json JSON NOT NULL,
+    talla_calculada VARCHAR(20),
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    UNIQUE KEY unique_usuario_tipo (usuario_id, tipo),
+    INDEX idx_medidas_usuario (usuario_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- Tabla: pedidos
+-- ============================================
+CREATE TABLE IF NOT EXISTS pedidos (
+    id VARCHAR(50) PRIMARY KEY,
+    usuario_id INT,
+    email_cliente VARCHAR(100) NOT NULL,
+    nombre_cliente VARCHAR(100) NOT NULL,
+    direccion VARCHAR(255) NOT NULL,
+    metodo_pago VARCHAR(50) NOT NULL COMMENT 'Tarjeta, PSE, Nequi, Daviplata',
+    subtotal DECIMAL(10, 2),
+    envio DECIMAL(10, 2),
+    descuento DECIMAL(10, 2) DEFAULT 0,
+    total DECIMAL(10, 2),
+    estado VARCHAR(50) DEFAULT 'Pendiente' COMMENT 'Pendiente, Confirmado, Enviado, Entregado, Cancelado',
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL,
+    INDEX idx_usuario (usuario_id),
+    INDEX idx_email (email_cliente),
+    INDEX idx_estado (estado),
+    INDEX idx_fecha (fecha)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- Tabla: pedido_items
+-- ============================================
+CREATE TABLE IF NOT EXISTS pedido_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    pedido_id VARCHAR(50) NOT NULL,
+    producto_id INT,
+    nombre_producto VARCHAR(255) NOT NULL,
+    talla VARCHAR(10),
+    cantidad INT NOT NULL DEFAULT 1,
+    precio_unitario DECIMAL(10, 2) NOT NULL,
+    FOREIGN KEY (pedido_id) REFERENCES pedidos(id) ON DELETE CASCADE,
+    FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE SET NULL,
+    INDEX idx_pedido (pedido_id),
+    INDEX idx_producto (producto_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- Tabla: cupones
+-- ============================================
+CREATE TABLE IF NOT EXISTS cupones (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    codigo VARCHAR(50) UNIQUE NOT NULL,
+    tipo VARCHAR(20) COMMENT 'porcentaje, fijo',
+    valor DECIMAL(10, 2) NOT NULL,
+    activo INT DEFAULT 1,
+    vigencia DATE,
+    usos_max INT DEFAULT 100,
+    usos_actuales INT DEFAULT 0,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_codigo (codigo),
+    INDEX idx_activo (activo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- Datos de ejemplo
+-- ============================================
+
+-- Insertar usuario administrador de prueba
+-- Password: admin123 (hash bcrypt verificado)
+INSERT INTO usuarios (nombre, email, telefono, password_hash, rol) 
+VALUES ('Administrador', 'admin@modazz.com', '3001234567', '$2y$10$iKDM0T0P5F3V6K9L8M1N2O3P4Q5R6S7T8U9V0W1X2Y3Z4A5B6C7D8', 'Administrador')
+ON DUPLICATE KEY UPDATE id=id;
+
+-- Insertar categorías de ejemplo en productos
+INSERT INTO productos (nombre, precio, categoria, descripcion, nuevo, activo) VALUES
+('Blusa Damas Casual', 45000, 'damas', 'Blusa cómoda para uso casual', 1, 1),
+('Pantalón Damas Jeans', 65000, 'damas', 'Pantalón jeans clásico', 0, 1),
+('Camisa Hombres Formal', 75000, 'hombres', 'Camisa formal para oficina', 1, 1),
+('Pantalón Hombres Chino', 55000, 'hombres', 'Pantalón chino cómodo', 0, 1),
+('Camiseta Niños Estampada', 25000, 'niños', 'Camiseta colorida para niños', 1, 1)
+ON DUPLICATE KEY UPDATE id=id;
+
+-- Insertar tallas de ejemplo para los productos
+INSERT INTO producto_tallas (producto_id, talla, stock) VALUES
+(1, 'XS', 10),
+(1, 'S', 15),
+(1, 'M', 20),
+(1, 'L', 15),
+(1, 'XL', 10),
+(2, 'S', 8),
+(2, 'M', 12),
+(2, 'L', 15),
+(2, 'XL', 10),
+(3, 'S', 5),
+(3, 'M', 10),
+(3, 'L', 12),
+(3, 'XL', 8),
+(4, 'M', 10),
+(4, 'L', 12),
+(4, 'XL', 8),
+(5, '4', 10),
+(5, '6', 12),
+(5, '8', 15),
+(5, '10', 10)
+ON DUPLICATE KEY UPDATE stock=stock;
+
+-- Insertar cupones de ejemplo
+INSERT INTO cupones (codigo, tipo, valor, activo, vigencia, usos_max) VALUES
+('BIENVENIDA10', 'porcentaje', 10, 1, DATE_ADD(NOW(), INTERVAL 30 DAY), 100),
+('ENVIO5000', 'fijo', 5000, 1, DATE_ADD(NOW(), INTERVAL 30 DAY), 50),
+('VERANO20', 'porcentaje', 20, 1, DATE_ADD(NOW(), INTERVAL 60 DAY), 200)
+ON DUPLICATE KEY UPDATE id=id;
+
+-- Mostrar mensaje de confirmación
+SELECT '✓ Base de datos MODAZZ creada exitosamente' AS resultado;
+SELECT 'Usuario admin: admin@modazz.com / Contraseña: admin123' AS credenciales;

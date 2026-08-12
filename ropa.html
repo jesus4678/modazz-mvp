@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nuestra Ropa — MODAZZ</title>
+  <meta name="description" content="Explora el catálogo completo de ropa MODAZZ. Chaquetas, vestidos, blazers y más. Tienda en Cali, Colombia.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rosa: #e91e8c;
+      --negro: #1a1a1a;
+      --gris-texto: #666666;
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-body: 'Montserrat', sans-serif;
+      --tr: 0.3s ease;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--font-body); background: #ffffff; color: #1a1a1a; font-size: 14px; line-height: 1.7; overflow-x: hidden; }
+    a { text-decoration: none; color: inherit; transition: var(--tr); }
+    img { max-width: 100%; height: auto; display: block; }
+    ul { list-style: none; padding: 0; margin: 0; }
+
+    /* LOADER */
+    .loader_bg { position: fixed; inset: 0; background: #ffffff; z-index: 99999; display: flex; align-items: center; justify-content: center; transition: opacity .5s; }
+    .loader_bg.hide { opacity: 0; pointer-events: none; }
+    .loader { width: 48px; height: 48px; border: 3px solid rgba(233,30,140,.2); border-top-color: var(--rosa); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* HEADER */
+    header { position: fixed; top: 0; left: 0; right: 0; z-index: 9000; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); transition: background .4s, box-shadow .4s; }
+    header.scrolled { background: #ffffff; box-shadow: 0 2px 12px rgba(0,0,0,0.12); }
+    header.scrolled .logo-text { color: #1a1a1a !important; text-shadow: none; }
+    header.scrolled .navbar-light .navbar-nav .nav-link { color: #1a1a1a !important; text-shadow: none; }
+    .header { padding: 18px 0; }
+    .logo-text { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: 4px; color: #ffffff; text-shadow: 0 1px 6px rgba(0,0,0,0.5); }
+    .logo-text span { color: var(--rosa); }
+    .navbar-light .navbar-nav .nav-link { font-size: 11px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: #ffffff !important; padding: 8px 14px !important; text-shadow: 0 1px 4px rgba(0,0,0,0.5); transition: color var(--tr); }
+    .navbar-light .navbar-nav .nav-link:hover, .navbar-light .navbar-nav .nav-item.active .nav-link { color: var(--rosa) !important; }
+
+    /* CARRITO ICONO EN NAV */
+    .cart-nav-btn {
+      position: relative;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px 14px;
+      color: #ffffff;
+      font-size: 18px;
+      transition: color var(--tr);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    }
+    header.scrolled .cart-nav-btn { color: #1a1a1a; text-shadow: none; }
+    .cart-nav-btn:hover { color: var(--rosa); }
+    .cart-badge {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      background: var(--rosa);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-body);
+      line-height: 1;
+      display: none;
+    }
+
+    /* PAGE HERO */
+    .page_hero {
+      padding: 160px 0 80px;
+      text-align: center;
+      background: linear-gradient(180deg, #f0f0f0 0%, #ffffff 100%);
+    }
+    .page_hero h1 { font-family: var(--font-display); font-size: 56px; font-weight: 700; color: #1a1a1a; letter-spacing: 2px; }
+    .page_hero h1 span { color: var(--rosa); }
+    .breadcrumb { background: transparent; justify-content: center; padding: 14px 0 0; margin: 0; }
+    .breadcrumb-item, .breadcrumb-item a { color: var(--gris-texto); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+    .breadcrumb-item.active { color: var(--rosa); }
+    .breadcrumb-item + .breadcrumb-item::before { color: #cccccc; }
+
+    /* GOLD LINE */
+    .gold-line { display: block; width: 40px; height: 2px; background: var(--rosa); margin-bottom: 16px; }
+    .gold-line.center { margin: 0 auto 16px; }
+
+    /* TITLEPAGE */
+    .titlepage h2 { font-family: var(--font-display); font-size: 38px; font-weight: 700; color: #1a1a1a; margin-bottom: 16px; }
+    .titlepage p { color: var(--gris-texto); font-size: 13px; line-height: 1.9; }
+    .titlepage p.center-p { text-align: center; max-width: 520px; margin: 0 auto; }
+
+    /* BTN */
+    .read_more { display: inline-block; font-family: var(--font-body); font-size: 10px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; padding: 14px 32px; border: 1px solid var(--rosa); color: var(--rosa); background: transparent; transition: all var(--tr); cursor: pointer; }
+    .read_more:hover { background: var(--rosa); color: #ffffff; }
+
+    /* CATÁLOGO */
+    .glasses { padding: 90px 0 70px; background: #ffffff; }
+
+    /* TARJETAS */
+    .glasses_box {
+      background: #ffffff;
+      border: 1px solid #ebebeb;
+      box-shadow: 0 2px 14px rgba(0,0,0,0.06);
+      transition: transform var(--tr), box-shadow var(--tr), border-color var(--tr);
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .glasses_box:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 28px rgba(233,30,140,0.13);
+      border-color: rgba(233,30,140,0.35);
+    }
+    .glasses_box figure {
+      overflow: hidden;
+      height: 280px;
+      background: #f5f5f5;
+      flex-shrink: 0;
+    }
+    .glasses_box figure img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+    .glasses_box:hover figure img { transform: scale(1.05); }
+
+    .glasses_box_body {
+      padding: 18px 20px 20px;
+      border-top: 1px solid #f0f0f0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .glasses_box_body .product-name {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #1a1a1a;
+      margin: 0 0 6px;
+    }
+    .glasses_box_body .product-price {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--rosa);
+      margin: 0 0 14px;
+    }
+    .glasses_box_body .product-price .blu { font-size: 14px; color: var(--rosa); }
+
+    /* SELECTOR DE TALLA */
+    .talla-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gris-texto);
+      margin-bottom: 8px;
+    }
+    .tallas {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .talla-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid #ddd;
+      background: #fff;
+      font-size: 10px;
+      font-weight: 600;
+      font-family: var(--font-body);
+      color: #555;
+      cursor: pointer;
+      transition: all var(--tr);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .talla-btn:hover { border-color: var(--rosa); color: var(--rosa); }
+    .talla-btn.selected { background: var(--rosa); border-color: var(--rosa); color: #fff; }
+
+    /* BOTÓN AGREGAR AL CARRITO */
+    .btn-cart {
+      margin-top: auto;
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      border: 1px solid var(--negro);
+      color: var(--negro);
+      font-family: var(--font-body);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all var(--tr);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-cart:hover, .btn-cart.added { background: var(--negro); color: #fff; }
+    .btn-cart.added { background: var(--rosa); border-color: var(--rosa); }
+
+    /* ===== CARRITO LATERAL (DRAWER) ===== */
+    .cart-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 19000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+    .cart-overlay.open { opacity: 1; pointer-events: all; }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: -420px;
+      width: 100%;
+      max-width: 420px;
+      height: 100%;
+      background: #fff;
+      z-index: 20000;
+      display: flex;
+      flex-direction: column;
+      transition: right .35s cubic-bezier(.4,0,.2,1);
+      box-shadow: -4px 0 30px rgba(0,0,0,0.15);
+    }
+    .cart-drawer.open { right: 0; }
+
+    .cart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 24px 20px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .cart-header h3 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+    .cart-close {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: #999;
+      transition: color var(--tr);
+      padding: 0;
+      line-height: 1;
+    }
+    .cart-close:hover { color: var(--rosa); }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+    }
+
+    .cart-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #bbb;
+      gap: 12px;
+    }
+    .cart-empty i { font-size: 48px; color: #e0e0e0; }
+    .cart-empty p { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+
+    .cart-item {
+      display: flex;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid #f5f5f5;
+      animation: fadeInCart .25s ease;
+    }
+    @keyframes fadeInCart { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+
+    .cart-item-img {
+      width: 72px;
+      height: 80px;
+      background: #f5f5f5;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .cart-item-img i { font-size: 28px; color: #ddd; }
+
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #1a1a1a; margin-bottom: 4px; }
+    .cart-item-talla { font-size: 10px; color: #999; letter-spacing: 1px; margin-bottom: 6px; }
+    .cart-item-price { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--rosa); }
+
+    .cart-item-controls { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .qty-btn {
+      width: 26px; height: 26px;
+      border: 1px solid #ddd;
+      background: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--tr);
+      font-family: var(--font-body);
+      color: #333;
+    }
+    .qty-btn:hover { border-color: var(--rosa); color: var(--rosa); }
+    .qty-num { font-size: 12px; font-weight: 600; min-width: 20px; text-align: center; }
+    .cart-item-remove { margin-left: auto; background: none; border: none; cursor: pointer; color: #ccc; font-size: 14px; transition: color var(--tr); }
+    .cart-item-remove:hover { color: var(--rosa); }
+
+    .cart-footer {
+      padding: 20px 24px 28px;
+      border-top: 1px solid #f0f0f0;
+    }
+    .cart-subtotal {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .cart-subtotal span:first-child { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #888; }
+    .cart-subtotal .total-price { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: #1a1a1a; }
+
+    .btn-checkout {
+      width: 100%;
+      padding: 16px;
+      background: var(--rosa);
+      border: none;
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background var(--tr);
+      margin-bottom: 10px;
+    }
+    .btn-checkout:hover { background: #c9177a; }
+    .btn-clear {
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      border: 1px solid #ddd;
+      color: #999;
+      font-family: var(--font-body);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all var(--tr);
+    }
+    .btn-clear:hover { border-color: var(--rosa); color: var(--rosa); }
+
+    /* TOAST NOTIFICACIÓN */
+    .toast-notif {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1a1a1a;
+      color: #fff;
+      padding: 12px 24px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      border-radius: 2px;
+      z-index: 30000;
+      opacity: 0;
+      transition: all .3s ease;
+      white-space: nowrap;
+    }
+    .toast-notif.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast-notif .toast-rosa { color: var(--rosa); }
+
+    /* FOOTER */
+    footer { background: #f8f8f8; }
+    .footer { padding: 60px 0 0; }
+    .location_icon { display: flex; justify-content: center; gap: 60px; margin-bottom: 40px; }
+    .location_icon li { text-align: center; font-size: 11px; letter-spacing: 1px; color: var(--gris-texto); }
+    .location_icon li a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid rgba(233,30,140,.2); color: var(--rosa); font-size: 16px; margin: 0 auto 10px; transition: all var(--tr); }
+    .location_icon li a:hover { background: var(--rosa); color: #ffffff; border-color: var(--rosa); }
+    .copyright { border-top: 1px solid #e8e8e8; padding: 20px 0; text-align: center; }
+    .copyright p { font-size: 11px; letter-spacing: 1px; color: #bbbbbb; margin: 0; }
+
+    @media (max-width: 767px) {
+      .page_hero h1 { font-size: 38px; }
+      .location_icon { gap: 30px; flex-wrap: wrap; }
+      .glasses_box figure { height: 220px; }
+      .cart-drawer { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loader_bg" id="loaderBg"><div class="loader"></div></div>
+
+  <!-- CARRITO OVERLAY + DRAWER -->
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <div class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <h3>Mi Carrito</h3>
+      <button class="cart-close" id="cartClose" aria-label="Cerrar carrito">&times;</button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty" id="cartEmpty">
+        <i class="fa fa-shopping-bag"></i>
+        <p>Tu carrito está vacío</p>
+      </div>
+    </div>
+    <div class="cart-footer" id="cartFooter" style="display:none;">
+      <div class="cart-subtotal">
+        <span>Total</span>
+        <span class="total-price" id="cartTotal">$0</span>
+      </div>
+      <button class="btn-checkout" onclick="checkout()">
+        <i class="fa fa-whatsapp"></i>&nbsp; Pedir por WhatsApp
+      </button>
+      <button class="btn-clear" onclick="clearCart()">Vaciar carrito</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-notif" id="toastNotif"></div>
+
+  <header id="mainHeader">
+    <div class="header">
+      <div class="container-fluid px-4">
+        <div class="row align-items-center">
+          <div class="col-xl-3 col-lg-3 col-md-3 col-sm-4 col-6 logo_section">
+            <div class="logo">
+              <a href="index.html" class="logo-text">MOD<span>AZZ</span></a>
+            </div>
+          </div>
+          <div class="col-xl-9 col-lg-9 col-md-9 col-sm-8 col-6">
+            <nav class="navigation navbar navbar-expand-md navbar-dark justify-content-end">
+              <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navMain" aria-controls="navMain" aria-expanded="false" aria-label="Menú">
+                <span class="navbar-toggler-icon"></span>
+              </button>
+              <div class="collapse navbar-collapse" id="navMain">
+                <ul class="navbar-nav ml-auto align-items-center">
+                  <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+                  <li class="nav-item active"><a class="nav-link" href="ropa.html">Catálogo de Productos</a></li>
+                  <li class="nav-item"><a class="nav-link" href="tienda.html">Carrito de Compras</a></li>
+                  <li class="nav-item"><a class="nav-link" href="pedidos.html">Pedidos</a></li>
+                  <li class="nav-item"><a class="nav-link" href="pagos.html">Pagos</a></li>
+                  <li class="nav-item">
+                    <button class="cart-nav-btn" id="cartNavBtn" onclick="openCart()" aria-label="Ver carrito">
+                      <i class="fa fa-shopping-bag"></i>
+                      <span class="cart-badge" id="cartBadge">0</span>
+                    </button>
+                  </li>
+                  <li class="nav-item ml-1">
+                    <a class="nav-link" href="index.html" style="border:1px solid var(--rosa);padding:6px 14px !important;font-size:10px !important;color:var(--rosa) !important;letter-spacing:2px;">
+                      <i class="fa fa-user"></i> Registro/Login
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+ <!-- HERO — fondo claro, colores correctos -->
+  <div class="page_hero">
+    <h1>Catálogo de <span>Productos</span></h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="index.html">Inicio</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Catálogo de Productos</li>
+      </ol>
+       <figure>
+              <img src="images/foc1.png" alt="Nuestra tienda MODAZZ" />
+            </figure>
+    </nav>
+  </div>
+
+  <!-- TALLAJE PERSONALIZADO — acceso desde el catálogo -->
+  <div class="container" style="margin-top:30px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;background:#fdf0f7;border:1px solid #f5c6e0;padding:22px 28px;">
+      <p style="margin:0;font-size:13px;color:#1a1a1a;">
+        <i class="fa fa-male" style="color:var(--rosa);margin-right:8px;"></i>
+        <strong>Tallaje Personalizado:</strong> registra tus medidas corporales para recomendaciones de talla a la medida.
+      </p>
+      <a href="medidas.html" class="read_more" style="white-space:nowrap;">Ir a Tallaje Personalizado</a>
+    </div>
+  </div>
+
+  <!-- CATÁLOGO -->
+  <section class="glasses">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-10 offset-md-1 text-center mb-5">
+          <div class="titlepage">
+            <span class="gold-line center"></span>
+            <h2>Catálogo de Prendas</h2>
+            <p class="center-p">Diseños exclusivos que combinan tendencia y confort. Encuentra tu próxima prenda favorita.</p>
+          </div>
+        </div>
+      </div>
+      <div class="row" id="productGrid">
+
+        <!-- Conjunto niño -->
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">
+          <div class="glasses_box w-100" data-id="1" data-name="Conjunto niño" data-price="189000">
+            <figure><img src="images/c1.png" class="img-fluid" alt=conjunto niño" onerror="this.style.display='none';"  /></figure>
+            <div class="glasses_box_body">
+              <p class="product-name">Conjunto niño </p>
+              <p class="product-price"><span class="blu">$</span>189.000</p>
+              <p class="talla-label">Talla</p>
+              <div class="tallas">
+                <button class="talla-btn" onclick="selectTalla(this)">XS</button>
+                <button class="talla-btn" onclick="selectTalla(this)">S</button>
+                <button class="talla-btn" onclick="selectTalla(this)">M</button>
+                <button class="talla-btn" onclick="selectTalla(this)">L</button>
+                <button class="talla-btn" onclick="selectTalla(this)">XL</button>
+              </div>
+              <button class="btn-cart" onclick="addToCart(this)">
+                <i class="fa fa-shopping-bag"></i> Agregar al carrito
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vestido Minimal -->
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">
+          <div class="glasses_box w-100" data-id="2" data-name="Vestido Minimal" data-price="145000">
+            <figure><img src="images/" alt="Vestido Minimal" onerror="this.style.display='none';" /></figure>
+            <div class="glasses_box_body">
+              <p class="product-name">Vestido Minimal</p>
+              <p class="product-price"><span class="blu">$</span>145.000</p>
+              <p class="talla-label">Talla</p>
+              <div class="tallas">
+                <button class="talla-btn" onclick="selectTalla(this)">XS</button>
+                <button class="talla-btn" onclick="selectTalla(this)">S</button>
+                <button class="talla-btn" onclick="selectTalla(this)">M</button>
+                <button class="talla-btn" onclick="selectTalla(this)">L</button>
+                <button class="talla-btn" onclick="selectTalla(this)">XL</button>
+              </div>
+              <button class="btn-cart" onclick="addToCart(this)">
+                <i class="fa fa-shopping-bag"></i> Agregar al carrito
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Blazer Clásico -->
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">
+          <div class="glasses_box w-100" data-id="3" data-name="Blazer Clásico" data-price="215000">
+            <figure><img src="images/moda2.png" alt="Blazer Clásico" onerror="this.style.display='none';" /></figure>
+            <div class="glasses_box_body">
+              <p class="product-name">Blazer Clásico</p>
+              <p class="product-price"><span class="blu">$</span>215.000</p>
+              <p class="talla-label">Talla</p>
+              <div class="tallas">
+                <button class="talla-btn" onclick="selectTalla(this)">S</button>
+                <button class="talla-btn" onclick="selectTalla(this)">M</button>
+                <button class="talla-btn" onclick="selectTalla(this)">L</button>
+                <button class="talla-btn" onclick="selectTalla(this)">XL</button>
+                <button class="talla-btn" onclick="selectTalla(this)">XXL</button>
+              </div>
+              <button class="btn-cart" onclick="addToCart(this)">
+                <i class="fa fa-shopping-bag"></i> Agregar al carrito
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pantalón  -->
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">
+          <div class="glasses_box w-100" data-id="4" data-name="Pantalón Sastre" data-price="98000">
+            <figure><img src="images/p1.png" alt="Pantalón Sastre" onerror="this.style.display='none';" /></figure>
+            <div class="glasses_box_body">
+              <p class="product-name">Pantalón Sastre</p>
+              <p class="product-price"><span class="blu">$</span>98.000</p>
+              <p class="talla-label">Talla</p>
+              <div class="tallas">
+                <button class="talla-btn" onclick="selectTalla(this)">28</button>
+                <button class="talla-btn" onclick="selectTalla(this)">30</button>
+                <button class="talla-btn" onclick="selectTalla(this)">32</button>
+                <button class="talla-btn" onclick="selectTalla(this)">34</button>
+                <button class="talla-btn" onclick="selectTalla(this)">36</button>
+              </div>
+              <button class="btn-cart" onclick="addToCart(this)">
+                <i class="fa fa-shopping-bag"></i> Agregar al carrito
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Camisa Oversize -->
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">
+          <div class="glasses_box w-100" data-id="5" data-name="Camisa Oversize" data-price="79000">
+            <figure><img src="images/camisa_oversize.png" alt="Camisa Oversize" onerror="this.style.display='none';" /></figure>
+            <div class="glasses_box_body">
+              <p class="product-name">Camisa Oversize</p>
+              <p class="product-price"><span class="blu">$</span>79.000</p>
+              <p class="talla-label">Talla</p>
+              <div class="tallas">
+                <button class="talla-btn" onclick="selectTalla(this)">XS</button>
+                <button class="talla-btn" onclick="selectTalla(this)">S</button>
+                <button class="talla-btn" onclick="selectTalla(this)">M</button>
+                <button class="talla-btn" onclick="selectTalla(this)">L</button>
+                <button class="talla-btn" onclick="selectTalla(this)">XL</button>
+              </div>
+              <button class="btn-cart" onclick="addToCart(this)">
+                <i class="fa fa-shopping-bag"></i> Agregar al carrito
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Falda Midi -->
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">
+          <div class="glasses_box w-100" data-id="6" data-name="Falda Midi" data-price="115000">
+            <figure><img src="images/p2.png" alt="Falda Midi" onerror="this.style.display='none';" /></figure>
+            <div class="glasses_box_body">
+              <p class="product-name">Falda Midi</p>
+              <p class="product-price"><span class="blu">$</span>115.000</p>
+              <p class="talla-label">Talla</p>
+              <div class="tallas">
+                <button class="talla-btn" onclick="selectTalla(this)">XS</button>
+                <button class="talla-btn" onclick="selectTalla(this)">S</button>
+                <button class="talla-btn" onclick="selectTalla(this)">M</button>
+                <button class="talla-btn" onclick="selectTalla(this)">L</button>
+                <button class="talla-btn" onclick="selectTalla(this)">XL</button>
+              </div>
+              <button class="btn-cart" onclick="addToCart(this)">
+                <i class="fa fa-shopping-bag"></i> Agregar al carrito
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trench Coat -->
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">
+          <div class="glasses_box w-100" data-id="7" data-name="Trench Coat" data-price="265000">
+            <figure><img src="images/p3.png" alt="Trench Coat" onerror="this.style.display='none';" /></figure>
+            <div class="glasses_box_body">
+              <p class="product-name">Trench Coat</p>
+              <p class="product-price"><span class="blu">$</span>265.000</p>
+              <p class="talla-label">Talla</p>
+              <div class="tallas">
+                <button class="talla-btn" onclick="selectTalla(this)">S</button>
+                <button class="talla-btn" onclick="selectTalla(this)">M</button>
+                <button class="talla-btn" onclick="selectTalla(this)">L</button>
+                <button class="talla-btn" onclick="selectTalla(this)">XL</button>
+                <button class="talla-btn" onclick="selectTalla(this)">XXL</button>
+              </div>
+              <button class="btn-cart" onclick="addToCart(this)">
+                <i class="fa fa-shopping-bag"></i> Agregar al carrito
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Estructurado -->
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">
+          <div class="glasses_box w-100" data-id="8" data-name="Top Estructurado" data-price="65000">
+            <figure><img src="images/p4.png" alt="Top Estructurado" onerror="this.style.display='none';" /></figure>
+            <div class="glasses_box_body">
+              <p class="product-name">Top Estructurado</p>
+              <p class="product-price"><span class="blu">$</span>65.000</p>
+              <p class="talla-label">Talla</p>
+              <div class="tallas">
+                <button class="talla-btn" onclick="selectTalla(this)">XS</button>
+                <button class="talla-btn" onclick="selectTalla(this)">S</button>
+                <button class="talla-btn" onclick="selectTalla(this)">M</button>
+                <button class="talla-btn" onclick="selectTalla(this)">L</button>
+                <button class="talla-btn" onclick="selectTalla(this)">XL</button>
+              </div>
+              <button class="btn-cart" onclick="addToCart(this)">
+                <i class="fa fa-shopping-bag"></i> Agregar al carrito
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="row">
+        <div class="col-12 text-center mt-4">
+          <a class="read_more" href="tienda.html">Ir a la tienda</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-8 offset-md-2">
+            <ul class="location_icon">
+              <li><a href="#"><i class="fa fa-map-marker" aria-hidden="true"></i></a><br>Cali, Valle del Cauca</li>
+              <li><a href="https://wa.me/573219720497" target="_blank"><i class="fa fa-whatsapp" aria-hidden="true"></i></a><br>+57 321 972 0497</li>
+              <li><a href="mailto:hola@modazz.co"><i class="fa fa-envelope" aria-hidden="true"></i></a><br>hola@modazz.co</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="copyright">
+        <div class="container">
+          <p>© 2026 MODAZZ. Todos los derechos reservados.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ===== LOADER =====
+    window.addEventListener('load', function () {
+      var l = document.getElementById('loaderBg');
+      l.classList.add('hide');
+      setTimeout(function () { l.style.display = 'none'; }, 600);
+    });
+
+    // ===== HEADER SCROLL =====
+    window.addEventListener('scroll', function () {
+      document.getElementById('mainHeader').classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // ===== CARRITO (estado en memoria) =====
+    var cart = [];
+
+    function formatPrice(n) {
+      return '$' + n.toLocaleString('es-CO');
+    }
+
+    // Seleccionar talla
+    function selectTalla(btn) {
+      var tallas = btn.closest('.tallas').querySelectorAll('.talla-btn');
+      tallas.forEach(function(b) { b.classList.remove('selected'); });
+      btn.classList.add('selected');
+    }
+
+    // Agregar al carrito
+    function addToCart(btn) {
+      var card = btn.closest('.glasses_box');
+      var tallaSel = card.querySelector('.talla-btn.selected');
+
+      if (!tallaSel) {
+        showToast('⚠ Elige una talla primero', true);
+        return;
+      }
+
+      var id    = card.dataset.id;
+      var name  = card.dataset.name;
+      var price = parseInt(card.dataset.price);
+      var talla = tallaSel.textContent.trim();
+      var key   = id + '-' + talla;
+
+      var existing = cart.find(function(i) { return i.key === key; });
+      if (existing) {
+        existing.qty++;
+      } else {
+        cart.push({ key: key, id: id, name: name, price: price, talla: talla, qty: 1 });
+      }
+
+      renderCart();
+      showToast('<span class="toast-rosa">' + name + '</span> talla ' + talla + ' agregado ✓');
+
+      // Feedback visual en botón
+      btn.classList.add('added');
+      btn.innerHTML = '<i class="fa fa-check"></i> ¡Agregado!';
+      setTimeout(function() {
+        btn.classList.remove('added');
+        btn.innerHTML = '<i class="fa fa-shopping-bag"></i> Agregar al carrito';
+      }, 1800);
+    }
+
+    // Cambiar cantidad
+    function changeQty(key, delta) {
+      var item = cart.find(function(i) { return i.key === key; });
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(function(i) { return i.key !== key; });
+      }
+      renderCart();
+    }
+
+    // Eliminar item
+    function removeItem(key) {
+      cart = cart.filter(function(i) { return i.key !== key; });
+      renderCart();
+    }
+
+    // Vaciar carrito
+    function clearCart() {
+      cart = [];
+      renderCart();
+    }
+
+    // Renderizar carrito
+    function renderCart() {
+      var itemsEl  = document.getElementById('cartItems');
+      var emptyEl  = document.getElementById('cartEmpty');
+      var footerEl = document.getElementById('cartFooter');
+      var badge    = document.getElementById('cartBadge');
+      var totalEl  = document.getElementById('cartTotal');
+
+      // Calcular totales
+      var totalItems = cart.reduce(function(s, i) { return s + i.qty; }, 0);
+      var totalPrice = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
+
+      // Badge
+      if (totalItems > 0) {
+        badge.style.display = 'flex';
+        badge.textContent = totalItems;
+      } else {
+        badge.style.display = 'none';
+      }
+
+      // Items vacíos
+      if (cart.length === 0) {
+        emptyEl.style.display  = 'flex';
+        footerEl.style.display = 'none';
+        // Limpiar items dinámicos
+        var dynamics = itemsEl.querySelectorAll('.cart-item');
+        dynamics.forEach(function(el) { el.remove(); });
+        return;
+      }
+
+      emptyEl.style.display  = 'none';
+      footerEl.style.display = 'block';
+      totalEl.textContent    = formatPrice(totalPrice);
+
+      // Re-renderizar items
+      var dynamics = itemsEl.querySelectorAll('.cart-item');
+      dynamics.forEach(function(el) { el.remove(); });
+
+      cart.forEach(function(item) {
+        var div = document.createElement('div');
+        div.className = 'cart-item';
+        div.innerHTML =
+          '<div class="cart-item-img"><i class="fa fa-tshirt"></i></div>' +
+          '<div class="cart-item-info">' +
+            '<div class="cart-item-name">' + item.name + '</div>' +
+            '<div class="cart-item-talla">Talla: ' + item.talla + '</div>' +
+            '<div class="cart-item-price">' + formatPrice(item.price) + '</div>' +
+            '<div class="cart-item-controls">' +
+              '<button class="qty-btn" onclick="changeQty(\'' + item.key + '\', -1)">−</button>' +
+              '<span class="qty-num">' + item.qty + '</span>' +
+              '<button class="qty-btn" onclick="changeQty(\'' + item.key + '\', 1)">+</button>' +
+              '<button class="cart-item-remove" onclick="removeItem(\'' + item.key + '\')" title="Eliminar"><i class="fa fa-trash"></i></button>' +
+            '</div>' +
+          '</div>';
+        itemsEl.appendChild(div);
+      });
+    }
+
+    // Checkout por WhatsApp
+    function checkout() {
+      if (cart.length === 0) return;
+      var msg = '🛍 *Pedido MODAZZ*\n\n';
+      cart.forEach(function(item) {
+        msg += '• ' + item.name + ' — Talla ' + item.talla + ' x' + item.qty + ' = ' + formatPrice(item.price * item.qty) + '\n';
+      });
+      var total = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
+      msg += '\n*Total: ' + formatPrice(total) + '*';
+      msg += '\n\n¡Hola! Quisiera hacer este pedido 😊';
+      var url = 'https://wa.me/573219720497?text=' + encodeURIComponent(msg);
+      window.open(url, '_blank');
+    }
+
+    // Abrir / cerrar carrito
+    function openCart() {
+      document.getElementById('cartDrawer').classList.add('open');
+      document.getElementById('cartOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeCart() {
+      document.getElementById('cartDrawer').classList.remove('open');
+      document.getElementById('cartOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.getElementById('cartClose').addEventListener('click', closeCart);
+    document.getElementById('cartOverlay').addEventListener('click', closeCart);
+
+    // Toast
+    function showToast(msg, warn) {
+      var t = document.getElementById('toastNotif');
+      t.innerHTML = msg;
+      t.style.background = warn ? '#c0392b' : '#1a1a1a';
+      t.classList.add('show');
+      setTimeout(function() { t.classList.remove('show'); }, 2800);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Cuenta - MODAZZ</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --rosa: #e91e8c;
+            --negro: #1a1a1a;
+        }
+        body { font-family: 'Montserrat', sans-serif; background: #f8f9fa; }
+        .navbar { background: rgba(0,0,0,0.85); padding: 1rem 0; position: fixed; width: 100%; top: 0; z-index: 1000; }
+        .navbar-brand { color: white !important; font-size: 24px; font-weight: 700; }
+        .navbar-brand span { color: var(--rosa); }
+        .navbar-nav .nav-link { color: white !important; }
+        .navbar-nav .nav-link:hover { color: var(--rosa) !important; }
+        
+        .container-main { margin-top: 80px; padding: 40px 0; }
+        .card { border: none; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        .card-header { background: var(--rosa); color: white; font-weight: 600; border-radius: 8px 8px 0 0; }
+        .card-body { padding: 30px; }
+        
+        .user-header { text-align: center; margin-bottom: 40px; }
+        .user-avatar { width: 100px; height: 100px; background: var(--rosa); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px; }
+        .user-name { font-size: 28px; font-weight: 700; color: var(--negro); }
+        .user-email { color: #666; font-size: 14px; }
+        
+        .btn-primary { background: var(--rosa); border: none; }
+        .btn-primary:hover { background: #c91676; }
+        
+        .list-group-item { border: 1px solid #eee; }
+        .list-group-item strong { color: var(--negro); }
+        
+        .sidebar { position: sticky; top: 100px; }
+        .sidebar .list-group-item { cursor: pointer; transition: 0.3s; }
+        .sidebar .list-group-item:hover { background: #f0f0f0; }
+        .sidebar .list-group-item.active { background: var(--rosa); color: white; }
+        
+        .section { display: none; }
+        .section.active { display: block; }
+        
+        @media (max-width: 768px) {
+            .container-main { margin-top: 70px; padding: 20px 0; }
+            .sidebar { position: static; top: auto; margin-bottom: 30px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">MOD<span>AZZ</span></a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="tienda.html">Tienda</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Mi Cuenta</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" id="btnLogoutNav">Cerrar Sesión</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <div class="container-main">
+        <div class="container">
+            <!-- Usuario no autenticado -->
+            <div id="noAutenticado" class="alert alert-warning text-center" style="display: none;">
+                <p>Debes iniciar sesión para acceder a tu cuenta.</p>
+                <a href="index.html" class="btn btn-primary">Volver al Inicio</a>
+            </div>
+
+            <!-- Usuario autenticado -->
+            <div id="usuarioAutenticado" style="display: none;">
+                <!-- Header de usuario -->
+                <div class="user-header">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-name" id="displayNombre"></div>
+                    <div class="user-email" id="displayEmail"></div>
+                </div>
+
+                <div class="row">
+                    <!-- Sidebar de navegación -->
+                    <div class="col-md-3">
+                        <div class="list-group sidebar">
+                            <a href="#" class="list-group-item list-group-item-action active" data-section="perfil">
+                                <i class="fas fa-user"></i> Mi Perfil
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action" data-section="pedidos">
+                                <i class="fas fa-shopping-bag"></i> Mis Pedidos
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action" data-section="contraseña">
+                                <i class="fas fa-lock"></i> Cambiar Contraseña
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action" data-section="favoritos">
+                                <i class="fas fa-heart"></i> Mis Favoritos
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Contenido Principal -->
+                    <div class="col-md-9">
+                        <!-- Sección: Perfil -->
+                        <div id="seccionPerfil" class="section active">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="fas fa-user"></i> Mi Perfil
+                                </div>
+                                <div class="card-body">
+                                    <form id="formPerfil">
+                                        <div class="form-group">
+                                            <label for="nombreInput">Nombre Completo</label>
+                                            <input type="text" class="form-control" id="nombreInput" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="emailInput">Email</label>
+                                            <input type="email" class="form-control" id="emailInput" readonly>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="telefonoInput">Teléfono</label>
+                                            <input type="tel" class="form-control" id="telefonoInput">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="rolInput">Rol</label>
+                                            <input type="text" class="form-control" id="rolInput" readonly>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save"></i> Guardar Cambios
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección: Pedidos -->
+                        <div id="seccionPedidos" class="section">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="fas fa-shopping-bag"></i> Mis Pedidos
+                                </div>
+                                <div class="card-body">
+                                    <div id="listaPedidos">
+                                        <p class="text-muted">Cargando pedidos...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección: Contraseña -->
+                        <div id="seccionContraseña" class="section">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="fas fa-lock"></i> Cambiar Contraseña
+                                </div>
+                                <div class="card-body">
+                                    <form id="formContraseña">
+                                        <div class="form-group">
+                                            <label for="passActual">Contraseña Actual</label>
+                                            <input type="password" class="form-control" id="passActual" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="passNueva">Nueva Contraseña</label>
+                                            <input type="password" class="form-control" id="passNueva" required minlength="6">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="passNueva2">Confirmar Nueva Contraseña</label>
+                                            <input type="password" class="form-control" id="passNueva2" required minlength="6">
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-refresh"></i> Actualizar Contraseña
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección: Favoritos -->
+                        <div id="seccionFavoritos" class="section">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="fas fa-heart"></i> Mis Favoritos
+                                </div>
+                                <div class="card-body">
+                                    <p class="text-muted">No tienes productos favoritos aún.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Gestión de la página de cuenta
+        const CUENTA = {
+            usuario: null,
+
+            async init() {
+                await this.verificarSesion();
+                this.setupEventListeners();
+            },
+
+            async verificarSesion() {
+                try {
+                    const response = await fetch('/MODAZZ/api/usuario.php');
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.ok && data.usuario) {
+                            this.usuario = data.usuario;
+                            this.mostrarPerfil();
+                            document.getElementById('usuarioAutenticado').style.display = 'block';
+                        } else {
+                            this.noAutenticado();
+                        }
+                    } else {
+                        this.noAutenticado();
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    this.noAutenticado();
+                }
+            },
+
+            mostrarPerfil() {
+                document.getElementById('displayNombre').textContent = this.usuario.nombre;
+                document.getElementById('displayEmail').textContent = this.usuario.email;
+                document.getElementById('nombreInput').value = this.usuario.nombre;
+                document.getElementById('emailInput').value = this.usuario.email;
+                document.getElementById('telefonoInput').value = this.usuario.tel || '';
+                document.getElementById('rolInput').value = this.usuario.rol;
+                
+                // Cargar pedidos
+                this.cargarPedidos();
+            },
+
+            async cargarPedidos() {
+                try {
+                    const response = await fetch('/MODAZZ/api/pedidos.php');
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.ok && data.pedidos && data.pedidos.length > 0) {
+                            this.mostrarPedidos(data.pedidos);
+                        } else {
+                            document.getElementById('listaPedidos').innerHTML = '<p class="text-muted">No tienes pedidos aún.</p>';
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error cargando pedidos:', error);
+                }
+            },
+
+            mostrarPedidos(pedidos) {
+                let html = '<div class="list-group">';
+                pedidos.forEach(pedido => {
+                    html += `
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <strong>Pedido #${pedido.id}</strong>
+                                    <p class="mb-0 text-muted">${new Date(pedido.fecha).toLocaleDateString()}</p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="badge badge-${pedido.estado === 'Entregado' ? 'success' : 'warning'}">${pedido.estado}</span>
+                                    <p class="mb-0"><strong>$${parseFloat(pedido.total).toLocaleString('es-CO')}</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                document.getElementById('listaPedidos').innerHTML = html;
+            },
+
+            setupEventListeners() {
+                // Navegación de secciones
+                document.querySelectorAll('[data-section]').forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const section = e.currentTarget.getAttribute('data-section');
+                        this.mostrarSeccion(section);
+                        
+                        // Actualizar activos
+                        document.querySelectorAll('[data-section]').forEach(l => l.classList.remove('active'));
+                        e.currentTarget.classList.add('active');
+                    });
+                });
+
+                // Formulario de perfil
+                document.getElementById('formPerfil').addEventListener('submit', (e) => this.actualizarPerfil(e));
+                
+                // Formulario de contraseña
+                document.getElementById('formContraseña').addEventListener('submit', (e) => this.cambiarContraseña(e));
+                
+                // Cerrar sesión
+                document.getElementById('btnLogoutNav').addEventListener('click', () => this.logout());
+            },
+
+            mostrarSeccion(seccion) {
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById('seccion' + seccion.charAt(0).toUpperCase() + seccion.slice(1)).classList.add('active');
+            },
+
+            async actualizarPerfil(e) {
+                e.preventDefault();
+                
+                const nombre = document.getElementById('nombreInput').value;
+                const telefono = document.getElementById('telefonoInput').value;
+                
+                try {
+                    const response = await fetch('/MODAZZ/api/usuario.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ nombre, telefono })
+                    });
+                    
+                    const data = await response.json();
+                    if (data.ok) {
+                        alert('Perfil actualizado correctamente');
+                        this.usuario = data.usuario;
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error al actualizar perfil');
+                }
+            },
+
+            async cambiarContraseña(e) {
+                e.preventDefault();
+                alert('Función de cambiar contraseña próximamente');
+            },
+
+            async logout() {
+                if (!confirm('¿Deseas cerrar sesión?')) return;
+                
+                try {
+                    await fetch('/MODAZZ/api/logout.php', { method: 'POST' });
+                    location.href = 'index.html';
+                } catch (error) {
+                    console.error('Error:', error);
+                }
+            },
+
+            noAutenticado() {
+                document.getElementById('noAutenticado').style.display = 'block';
+                document.getElementById('usuarioAutenticado').style.display = 'none';
+            }
+        };
+
+        // Inicializar al cargar
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => CUENTA.init());
+        } else {
+            CUENTA.init();
+        }
+    </script>
+</body>
+</html>

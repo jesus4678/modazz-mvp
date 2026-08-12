@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tienda — MODAZZ</title>
+  <meta name="description" content="Catálogo completo MODAZZ. Ropa para damas, caballeros y niños. Cali, Colombia.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--rosa:#e91e8c;--rosa-claro:#f06292;--negro:#1a1a1a;--negro-suave:#f8f8f8;--blanco:#ffffff;--gris-texto:#666666;--borde:#e5e5e5;--font-display:'Cormorant Garamond',Georgia,serif;--font-body:'Montserrat',sans-serif;--tr:0.3s ease}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:var(--font-body);background:#ffffff;color:#1a1a1a;font-size:14px;overflow-x:hidden}
+    a{text-decoration:none;color:inherit;transition:var(--tr)}
+    img{max-width:100%;height:auto;display:block}
+    ul{list-style:none;padding:0;margin:0}
+
+    /* LOADER */
+    .loader_bg{position:fixed;inset:0;background:#ffffff;z-index:99999;display:flex;align-items:center;justify-content:center;transition:opacity .5s}
+    .loader_bg.hide{opacity:0;pointer-events:none}
+    .loader{width:48px;height:48px;border:3px solid rgba(233,30,140,.2);border-top-color:var(--rosa);border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* HEADER */
+    header{position:fixed;top:0;left:0;right:0;z-index:9000;transition:background .4s,box-shadow .4s}
+    header{background:rgba(0,0,0,0.55);backdrop-filter:blur(4px)}header.scrolled{background:#ffffff;box-shadow:0 2px 12px rgba(0,0,0,0.12)}header.scrolled .logo-text{color:#1a1a1a!important;text-shadow:none}header.scrolled .navbar-light .navbar-nav .nav-link{color:#1a1a1a!important;text-shadow:none}
+    .header{padding:18px 0}
+    .logo-text{font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing:4px;color:#ffffff;text-shadow:0 1px 6px rgba(0,0,0,0.5)}
+    .logo-text span{color:var(--rosa)}
+    .navbar-light .navbar-nav .nav-link{font-size:11px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#ffffff!important;padding:8px 14px!important;text-shadow:0 1px 4px rgba(0,0,0,0.5);transition:color var(--tr)}
+    .navbar-light .navbar-nav .nav-link:hover,.navbar-light .navbar-nav .nav-item.active .nav-link{color:var(--rosa)!important}
+    .cart-badge{position:absolute;top:2px;right:8px;background:var(--rosa);color:var(--negro);border-radius:50%;width:16px;height:16px;font-size:9px;font-weight:700;display:none;align-items:center;justify-content:center}
+
+    /* PAGE HERO */
+    .page_hero{padding:160px 0 70px;text-align:center;background:linear-gradient(180deg,#f0f0f0 0%,#ffffff 100%)}
+    .page_hero h1{font-family:var(--font-display);font-size:52px;font-weight:700;color:#1a1a1a}
+    .page_hero h1 span{color:var(--rosa)}
+    .breadcrumb{background:transparent;justify-content:center;padding:12px 0 0;margin:0}
+    .breadcrumb-item,.breadcrumb-item a{color:var(--gris-texto);font-size:11px;letter-spacing:1px}
+    .breadcrumb-item.active{color:var(--rosa)}
+    .breadcrumb-item+.breadcrumb-item::before{color:#cccccc}
+
+    /* GOLD LINE */
+    .gold-line{display:block;width:40px;height:2px;background:var(--rosa);margin-bottom:16px}
+    .gold-line.center{margin:0 auto 16px}
+
+    /* TITLEPAGE */
+    .titlepage h2{font-family:var(--font-display);font-size:38px;font-weight:700;color:#1a1a1a;margin-bottom:16px}
+    .titlepage p{color:var(--gris-texto);font-size:13px;line-height:1.9}
+    .titlepage p.center-p{text-align:center}
+
+    /* READ MORE BTN */
+    .read_more{display:inline-block;font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:13px 30px;border:1px solid var(--rosa);color:var(--rosa);background:transparent;transition:all var(--tr);cursor:pointer}
+    .read_more:hover{background:var(--rosa);color:var(--negro)}
+    .read_more.solid{background:var(--rosa);color:var(--negro)}
+    .read_more.solid:hover{background:transparent;color:var(--rosa)}
+
+    /* FILTROS */
+    .filtros-bar{padding:40px 0 20px;background:#f8f8f8;border-bottom:1px solid rgba(255,255,255,.05)}
+    .filtro-btn{background:transparent;border:1px solid #dddddd;color:#888888;font-family:var(--font-body);font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:9px 20px;cursor:pointer;transition:all var(--tr);margin:4px}
+    .filtro-btn:hover,.filtro-btn.active{border-color:var(--rosa);color:var(--rosa)}
+    .filtro-btn.active{background:rgba(233,30,140,.08)}
+    .precio-range{display:flex;align-items:center;gap:12px;margin-top:12px}
+    .precio-range label{font-size:11px;color:var(--gris-texto);letter-spacing:1px;white-space:nowrap}
+    .precio-range input[type=range]{-webkit-appearance:none;width:160px;height:2px;background:rgba(255,255,255,.15);outline:none;cursor:pointer}
+    .precio-range input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--rosa);cursor:pointer}
+    .precio-val{font-size:11px;color:var(--rosa);font-weight:600;min-width:70px}
+    .buscar-wrap{position:relative;max-width:260px}
+    .buscar-wrap input{width:100%;background:transparent;border:none;border-bottom:1px solid #dddddd;padding:9px 30px 9px 0;color:#1a1a1a;font-family:var(--font-body);font-size:12px;letter-spacing:1px;outline:none}
+    .buscar-wrap input::placeholder{color:#bbbbbb;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+    .buscar-wrap input:focus{border-bottom-color:var(--rosa)}
+    .buscar-wrap i{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--gris-texto);font-size:14px}
+    .resultados-count{font-size:11px;letter-spacing:1px;color:var(--gris-texto);margin-top:8px}
+    .resultados-count span{color:var(--rosa);font-weight:600}
+
+    /* CATALOGO GRID */
+    .catalogo{padding:60px 0 100px;background:#ffffff}
+    .product_card{position:relative;overflow:hidden;background:#f8f8f8;border:1px solid #eeeeee;transition:border-color var(--tr)}
+    .product_card:hover{border-color:rgba(233,30,140,.3)}
+    .product_card figure{overflow:hidden;height:300px;background:#1a1a1a;display:flex;align-items:center;justify-content:center}
+    .product_card figure img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+    .product_card:hover figure img{transform:scale(1.05)}
+    .badge-cat{position:absolute;top:12px;left:12px;font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;background:rgba(10,10,10,.85);border:1px solid rgba(233,30,140,.3);color:var(--rosa)}
+    .badge-nuevo{position:absolute;top:12px;right:12px;font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;background:var(--rosa);color:var(--negro)}
+    .overlay-btn{position:absolute;bottom:68px;left:0;right:0;background:rgba(255,255,255,0.88);color:var(--rosa);font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;text-align:center;padding:13px;transform:translateY(60px);opacity:0;transition:all var(--tr);cursor:pointer;border-top:1px solid rgba(233,30,140,.3)}
+    .product_card:hover .overlay-btn{transform:translateY(0);opacity:1}
+    .product_card_body{padding:16px;display:flex;justify-content:space-between;align-items:center}
+    .product_card_body h3{font-size:11px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#1a1a1a;margin:0}
+    .price{font-family:var(--font-display);font-size:18px;font-weight:600;color:var(--rosa)}
+    .price .currency{font-size:13px}
+    .tallas-mini{padding:0 16px 14px;display:flex;gap:6px}
+    .talla-btn{width:28px;height:28px;border:1px solid #e0e0e0;background:transparent;color:#999999;font-size:9px;font-weight:600;cursor:pointer;transition:all var(--tr);display:flex;align-items:center;justify-content:center}
+    .talla-btn:hover,.talla-btn.sel{border-color:var(--rosa);color:var(--rosa);background:rgba(233,30,140,.08)}
+    .no-stock{opacity:.4;pointer-events:none}
+    .no-products{text-align:center;padding:80px 20px;display:none}
+    .no-products i{font-size:40px;color:rgba(255,255,255,.1);margin-bottom:16px;display:block}
+    .no-products p{color:var(--gris-texto);font-size:12px;letter-spacing:2px;text-transform:uppercase}
+
+    /* CARRITO LATERAL */
+    #carritoPanel{display:none;position:fixed;top:0;right:0;width:340px;height:100vh;background:var(--blanco);color:var(--negro);z-index:9999;box-shadow:-4px 0 30px rgba(0,0,0,.25);overflow-y:auto;padding:30px 25px}
+    #carritoPanel h5{font-family:var(--font-display);font-size:20px;color:var(--negro);letter-spacing:2px;text-transform:uppercase}
+    .carrito-item{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f0f0f0;font-size:13px}
+    .carrito-item .item-nombre{font-weight:500;color:var(--negro)}
+    .carrito-item .item-meta{font-size:10px;color:#aaa;margin-top:2px;letter-spacing:1px}
+    .carrito-item .item-precio{color:var(--rosa);font-weight:600;font-family:var(--font-display);font-size:16px}
+    .item-remove{background:none;border:none;color:#ccc;font-size:18px;cursor:pointer;padding:0 4px;transition:color var(--tr);line-height:1}
+    .item-remove:hover{color:#e74c3c}
+    .qty-ctrl{display:flex;align-items:center;gap:6px;margin-top:6px}
+    .qty-btn{width:22px;height:22px;border:1px solid #ddd;background:transparent;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#333;transition:all var(--tr)}
+    .qty-btn:hover{border-color:var(--rosa);color:var(--rosa)}
+    .qty-num{font-size:12px;font-weight:600;min-width:20px;text-align:center;color:#333}
+
+    /* CHECKOUT SECTION */
+    .checkout-section{padding:80px 0;background:#f8f8f8;border-top:1px solid #f0f0f0}
+    .checkout-section h2{font-family:var(--font-display);font-size:36px;color:#1a1a1a;margin-bottom:8px}
+    .checkout-section .sub{font-size:11px;letter-spacing:2px;color:var(--gris-texto);text-transform:uppercase;margin-bottom:40px}
+    .form-step{margin-bottom:40px}
+    .step-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid #eeeeee}
+    .step-num{width:32px;height:32px;border:1px solid var(--rosa);color:var(--rosa);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .step-title{font-size:12px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#1a1a1a}
+    .form-input{display:block;width:100%;background:transparent;border:none;border-bottom:1px solid #dddddd;padding:12px 0;color:#1a1a1a;font-family:var(--font-body);font-size:12px;letter-spacing:1px;outline:none;margin-bottom:20px;transition:border-color var(--tr)}
+    .form-input::placeholder{color:#bbbbbb;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+    .form-input:focus{border-bottom-color:var(--rosa)}
+    .pago-opciones{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+    .pago-opt{border:1px solid #e0e0e0;padding:14px 20px;cursor:pointer;transition:all var(--tr);display:flex;align-items:center;gap:10px;font-size:12px;color:#888888;letter-spacing:1px;flex:1;min-width:120px}
+    .pago-opt:hover,.pago-opt.sel{border-color:var(--rosa);color:var(--rosa);background:rgba(233,30,140,.06)}
+    .pago-opt i{font-size:18px}
+    .cupon-wrap{display:flex;gap:12px;margin-bottom:20px}
+    .cupon-wrap input{flex:1}
+    .cupon-btn{padding:12px 20px;border:1px solid #dddddd;background:transparent;color:var(--gris-texto);font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all var(--tr);white-space:nowrap}
+    .cupon-btn:hover{border-color:var(--rosa);color:var(--rosa)}
+    .cupon-ok{font-size:11px;color:#2ecc71;letter-spacing:1px;display:none;margin-top:-10px;margin-bottom:12px}
+    .resumen-card{background:#fcfafa;border:1px solid rgba(233,30,140,.15);padding:30px}
+    .resumen-card h4{font-family:var(--font-display);font-size:22px;color:#1a1a1a;margin-bottom:20px}
+    .resumen-line{display:flex;justify-content:space-between;font-size:12px;color:var(--gris-texto);margin-bottom:10px}
+    .resumen-line.total{border-top:1px solid rgba(255,255,255,.08);padding-top:14px;margin-top:14px;font-size:16px;font-weight:600;color:#1a1a1a}
+    .resumen-line.total span{color:var(--rosa);font-family:var(--font-display);font-size:22px}
+    .confirmacion{display:none;text-align:center;padding:60px 20px}
+    .confirmacion i{font-size:48px;color:var(--rosa);margin-bottom:20px;display:block}
+    .confirmacion h3{font-family:var(--font-display);font-size:32px;color:#1a1a1a;margin-bottom:12px}
+    .confirmacion p{color:var(--gris-texto);font-size:13px;line-height:1.8}
+
+    /* MEDIDAS LINK */
+    .medidas-banner{background:rgba(238, 238, 236, 0.07);border:1px solid rgba(233,30,140,.2);padding:20px 24px;margin-bottom:40px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .medidas-banner p{margin:0;font-size:12px;color:#444444;line-height:1.6}
+    .medidas-banner strong{color:var(--rosa)}
+
+    /* FOOTER */
+    footer{background:#1a1a1a}
+    .footer{padding:60px 0 0}
+    .location_icon{display:flex;justify-content:center;gap:60px;margin-bottom:40px}
+    .location_icon li{text-align:center;font-size:11px;letter-spacing:1px;color:var(--gris-texto)}
+    .location_icon li a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid rgba(233,30,140,.2);color:var(--rosa);font-size:16px;margin:0 auto 10px;transition:all var(--tr)}
+    .location_icon li a:hover{background:var(--rosa);color:var(--negro);border-color:var(--rosa)}
+    .copyright{border-top:1px solid #eeeeee;padding:20px 0;text-align:center}
+    .copyright p{font-size:11px;letter-spacing:1px;color:#bbbbbb;margin:0}
+
+    @media(max-width:767px){.location_icon{gap:30px;flex-wrap:wrap}.page_hero h1{font-size:36px}.filtros-bar .d-flex{flex-direction:column;align-items:flex-start!important}}
+  </style>
+</head>
+<body class="main-layout">
+
+  <div class="loader_bg" id="loaderBg"><div class="loader"></div></div>
+
+  <header id="mainHeader">
+    <div class="header">
+      <div class="container-fluid px-4">
+        <div class="row align-items-center">
+          <div class="col-xl-3 col-lg-3 col-md-3 col-sm-4 col-6">
+            <a href="index.html" class="logo-text">MOD<span>AZZ</span></a>
+          </div>
+          <div class="col-xl-9 col-lg-9 col-md-9 col-sm-8 col-6">
+            <nav class="navigation navbar navbar-expand-md navbar-dark justify-content-end">
+              <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navMain" aria-label="Menú">
+                <span class="navbar-toggler-icon"></span>
+              </button>
+              <div class="collapse navbar-collapse" id="navMain">
+                <ul class="navbar-nav ml-auto align-items-center">
+                  <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+                  <li class="nav-item"><a class="nav-link" href="ropa.html">Catálogo de Productos</a></li>
+                  <li class="nav-item active"><a class="nav-link" href="tienda.html">Carrito de Compras</a></li>
+                  <li class="nav-item"><a class="nav-link" href="pedidos.html">Pedidos</a></li>
+                  <li class="nav-item"><a class="nav-link" href="pagos.html">Pagos</a></li>
+                  <li class="nav-item ml-2" style="position:relative;">
+                    <a class="nav-link" href="#" onclick="toggleCarrito(event)" title="Ver carrito" style="position:relative;padding-right:20px!important;">
+                      <i class="fa fa-shopping-bag"></i>
+                      <span class="cart-badge" id="cartBadge">0</span>
+                    </a>
+                  </li>
+                  <li class="nav-item ml-1">
+                    <a class="nav-link" href="#" id="btnAuthNav" onclick="abrirAuth(event)"
+                       style="border:1px solid var(--rosa);padding:6px 14px!important;font-size:10px!important;color:var(--rosa)!important;letter-spacing:2px;">
+                      <i class="fa fa-user" id="iconAuthNav"></i>
+                      <span id="textoAuthNav">Registro/Login</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CARRITO LATERAL -->
+  <div id="carritoPanel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;">
+      <h5>Carrito</h5>
+      <button onclick="toggleCarrito(event)" style="background:none;border:none;font-size:24px;cursor:pointer;color:#333;">&times;</button>
+    </div>
+    <div id="carritoItems">
+      <p style="color:#aaa;text-align:center;margin-top:50px;font-size:11px;letter-spacing:2px;text-transform:uppercase;">Tu carrito está vacío</p>
+    </div>
+    <div id="carritoTotal" style="border-top:1px solid #eee;padding-top:20px;margin-top:20px;display:none;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+        <span style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#333;">Subtotal</span>
+        <strong id="totalPrecio" style="color:var(--rosa);font-family:var(--font-display);font-size:18px;">$0</strong>
+      </div>
+      <a href="#checkout" onclick="document.getElementById('carritoPanel').style.display='none';document.getElementById('carritoOverlay').style.display='none';"
+         class="read_more" style="display:block;text-align:center;width:100%;margin-top:16px;color:var(--rosa);border-color:var(--rosa);">
+        Proceder al pago
+      </a>
+    </div>
+  </div>
+  <div id="carritoOverlay" onclick="cerrarCarrito()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9998;"></div>
+
+  <!-- AUTH MODAL -->
+  <div id="authOverlay" onclick="cerrarAuth()" style="display:none;position:fixed;inset:0;background:rgba(234, 230, 230, 0.75);z-index:10000;"></div>
+  <div id="authModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10001;width:100%;max-width:420px;padding:0 16px;">
+    <div style="background:#f8f8f8;border:1px solid rgba(233,30,140,.2);padding:40px 36px;position:relative;">
+      <button onclick="cerrarAuth()" style="position:absolute;top:14px;right:18px;background:none;border:none;color:#999999;font-size:22px;cursor:pointer;">&times;</button>
+      <div style="text-align:center;margin-bottom:28px;">
+        <span style="font-family:var(--font-display);font-size:24px;font-weight:700;letter-spacing:4px;color:#1a1a1a;">MOD<span style="color:var(--rosa);">AZZ</span></span>
+      </div>
+      <div style="display:flex;border-bottom:1px solid #e8e8e8;margin-bottom:28px;">
+        <button id="tabLogin" onclick="switchTab('login')" style="flex:1;background:none;border:none;padding:10px 0;font-family:var(--font-body);font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;cursor:pointer;color:var(--rosa);border-bottom:2px solid var(--rosa);margin-bottom:-1px;">Iniciar sesión</button>
+        <button id="tabRegistro" onclick="switchTab('registro')" style="flex:1;background:none;border:none;padding:10px 0;font-family:var(--font-body);font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;cursor:pointer;color:#aaaaaa;border-bottom:2px solid transparent;margin-bottom:-1px;">Registrarse</button>
+      </div>
+      <div id="formLogin">
+        <input id="loginEmail" type="email" placeholder="Correo electrónico" style="width:100%;background:transparent;border:none;border-bottom:1px solid #dddddd;padding:12px 0;color:#1a1a1a;font-family:var(--font-body);font-size:12px;letter-spacing:1px;outline:none;margin-bottom:18px;" onfocus="this.style.borderBottomColor='var(--rosa)'" onblur="this.style.borderBottomColor='rgba(255,255,255,0.12)'">
+        <div style="position:relative;margin-bottom:6px;">
+          <input id="loginPass" type="password" placeholder="Contraseña" style="width:100%;background:transparent;border:none;border-bottom:1px solid #dddddd;padding:12px 30px 12px 0;color:#1a1a1a;font-family:var(--font-body);font-size:12px;letter-spacing:1px;outline:none;" onfocus="this.style.borderBottomColor='var(--rosa)'" onblur="this.style.borderBottomColor='rgba(255,255,255,0.12)'">
+          <i class="fa fa-eye" onclick="togglePass('loginPass',this)" style="position:absolute;right:0;top:50%;transform:translateY(-50%);color:#bbbbbb;cursor:pointer;"></i>
+        </div>
+        <div id="loginError" style="display:none;color:#e74c3c;font-size:11px;letter-spacing:1px;margin:8px 0;"></div>
+        <button onclick="hacerLogin()" style="width:100%;margin-top:24px;background:var(--rosa);border:none;color:#000;font-family:var(--font-body);font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:14px;cursor:pointer;">Entrar</button>
+        <p style="text-align:center;margin-top:16px;font-size:11px;color:#aaaaaa;">¿No tienes cuenta? <a href="#" onclick="switchTab('registro');return false;" style="color:var(--rosa);">Regístrate aquí</a></p>
+      </div>
+      <div id="formRegistro" style="display:none;">
+        <input id="regNombre" type="text" placeholder="Nombre completo" style="width:100%;background:transparent;border:none;border-bottom:1px solid #dddddd;padding:12px 0;color:#1a1a1a;font-family:var(--font-body);font-size:12px;letter-spacing:1px;outline:none;margin-bottom:18px;" onfocus="this.style.borderBottomColor='var(--rosa)'" onblur="this.style.borderBottomColor='rgba(255,255,255,0.12)'">
+        <input id="regEmail" type="email" placeholder="Correo electrónico" style="width:100%;background:transparent;border:none;border-bottom:1px solid #dddddd;padding:12px 0;color:#1a1a1a;font-family:var(--font-body);font-size:12px;letter-spacing:1px;outline:none;margin-bottom:18px;" onfocus="this.style.borderBottomColor='var(--rosa)'" onblur="this.style.borderBottomColor='rgba(255,255,255,0.12)'">
+        <div style="position:relative;margin-bottom:6px;">
+          <input id="regPass" type="password" placeholder="Contraseña (mín. 6 caracteres)" style="width:100%;background:transparent;border:none;border-bottom:1px solid #dddddd;padding:12px 30px 12px 0;color:#1a1a1a;font-family:var(--font-body);font-size:12px;letter-spacing:1px;outline:none;" onfocus="this.style.borderBottomColor='var(--rosa)'" onblur="this.style.borderBottomColor='rgba(255,255,255,0.12)'" oninput="validarFortaleza(this.value)">
+          <i class="fa fa-eye" onclick="togglePass('regPass',this)" style="position:absolute;right:0;top:50%;transform:translateY(-50%);color:#bbbbbb;cursor:pointer;"></i>
+        </div>
+        <div style="height:3px;background:rgba(236, 230, 230, 0.08);margin-bottom:4px;"><div id="barraPass" style="height:100%;width:0%;background:var(--rosa);transition:width .4s,background .4s;"></div></div>
+        <p id="textoPass" style="font-size:10px;color:#bbbbbb;letter-spacing:1px;margin-bottom:16px;min-height:14px;"></p>
+        <input id="regTel" type="tel" placeholder="Teléfono (opcional)" style="width:100%;background:transparent;border:none;border-bottom:1px solid #dddddd;padding:12px 0;color:#1a1a1a;font-family:var(--font-body);font-size:12px;letter-spacing:1px;outline:none;margin-bottom:18px;" onfocus="this.style.borderBottomColor='var(--rosa)'" onblur="this.style.borderBottomColor='rgba(255,255,255,0.12)'">
+        <div id="regError" style="display:none;color:#e74c3c;font-size:11px;letter-spacing:1px;margin:4px 0;"></div>
+        <button onclick="hacerRegistro()" style="width:100%;margin-top:16px;background:transparent;border:1px solid var(--rosa);color:var(--rosa);font-family:var(--font-body);font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:14px;cursor:pointer;" onmouseover="this.style.background='var(--rosa)';this.style.color='#000'" onmouseout="this.style.background='transparent';this.style.color='var(--rosa)'">Crear cuenta</button>
+        <p style="text-align:center;margin-top:16px;font-size:11px;color:#aaaaaa;">¿Ya tienes cuenta? <a href="#" onclick="switchTab('login');return false;" style="color:var(--rosa);">Inicia sesión</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MI CUENTA PANEL -->
+  <div id="miCuentaPanel" style="display:none;position:fixed;top:0;right:0;width:300px;height:100vh;background:#f8f8f8;border-left:1px solid rgba(233,30,140,.15);z-index:9999;padding:30px 24px;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;">
+      <span style="font-family:var(--font-display);font-size:18px;color:#1a1a1a;letter-spacing:2px;">Mi Cuenta</span>
+      <button onclick="cerrarMiCuenta()" style="background:none;border:none;color:#999999;font-size:22px;cursor:pointer;">&times;</button>
+    </div>
+    <div style="text-align:center;margin-bottom:28px;">
+      <div id="avatarCircle" style="width:72px;height:72px;border-radius:50%;background:rgba(233,30,140,.15);border:2px solid var(--rosa);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-family:var(--font-display);font-size:28px;color:var(--rosa);font-weight:700;"></div>
+      <p id="cuentaNombre" style="color:#1a1a1a;font-size:14px;font-weight:500;margin:0;"></p>
+      <p id="cuentaEmail" style="color:#999999;font-size:11px;margin:4px 0 0;letter-spacing:1px;"></p>
+    </div>
+    <div style="border-top:1px solid #eeeeee;padding-top:20px;">
+      <a href="medidas.html" style="display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);color:#555555;font-size:11px;letter-spacing:2px;text-transform:uppercase;" onmouseover="this.style.color='var(--rosa)'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">
+        <i class="fa fa-expand" style="color:var(--rosa);width:16px;"></i> Mis medidas
+      </a>
+      <a href="#" style="display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);color:#555555;font-size:11px;letter-spacing:2px;text-transform:uppercase;" onmouseover="this.style.color='var(--rosa)'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">
+        <i class="fa fa-shopping-bag" style="color:var(--rosa);width:16px;"></i> Mis pedidos
+      </a>
+      <a href="#" style="display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);color:#555555;font-size:11px;letter-spacing:2px;text-transform:uppercase;" onmouseover="this.style.color='var(--rosa)'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">
+        <i class="fa fa-heart" style="color:var(--rosa);width:16px;"></i> Favoritos
+      </a>
+    </div>
+    <button onclick="cerrarSesion()" style="width:100%;margin-top:24px;background:transparent;border:1px solid #e0e0e0;color:#999999;font-family:var(--font-body);font-size:10px;letter-spacing:3px;text-transform:uppercase;padding:12px;cursor:pointer;" onmouseover="this.style.borderColor='#e74c3c';this.style.color='#e74c3c'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)';this.style.color='rgba(255,255,255,0.4)'">
+      <i class="fa fa-sign-out"></i> Cerrar sesión
+    </button>
+  </div>
+  <div id="miCuentaOverlay" onclick="cerrarMiCuenta()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9998;"></div>
+
+  <!-- PAGE HERO -->
+  <div class="page_hero">
+    <h1>Nuestra <span>Tienda</span></h1> 
+              
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Inicio</a></li><li class="breadcrumb-item active">Tienda</li></ol></nav>
+  </div>
+</figure><img src="images/2.png" alt="Nuestra tienda MODAZZ" />
+            </figure>
+
+  <!-- FILTROS BAR -->
+  <section class="filtros-bar">
+    <div class="container">
+      <div class="d-flex align-items-center justify-content-between flex-wrap" style="gap:16px;">
+        <div>
+          <p style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gris-texto);margin-bottom:10px;">Categoría</p>
+          <div>
+            <button class="filtro-btn active" onclick="filtrar('todos',this)">Todos</button>
+            <button class="filtro-btn" onclick="filtrar('damas',this)">Damas</button>
+            <button class="filtro-btn" onclick="filtrar('caballeros',this)">Caballeros</button>
+            <button class="filtro-btn" onclick="filtrar('ninos',this)">Niños</button>
+          </div>
+        </div>
+        <div>
+          <p style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gris-texto);margin-bottom:10px;">Precio máximo</p>
+          <div class="precio-range">
+            <input type="range" id="rangoPrice" min="0" max="300000" step="10000" value="300000" oninput="filtrarPrecio(this.value)">
+            <span class="precio-val" id="precioVal">$300.000</span>
+          </div>
+        </div>
+        <div>
+          <p style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gris-texto);margin-bottom:10px;">Buscar</p>
+          <div class="buscar-wrap">
+            <input type="text" id="buscarInput" placeholder="Buscar prenda..." oninput="buscar(this.value)">
+            <i class="fa fa-search"></i>
+          </div>
+        </div>
+      </div>
+      <p class="resultados-count" style="margin-top:16px;">Mostrando <span id="countProductos">12</span> productos</p>
+    </div>
+  </section>
+
+  <!-- CATALOGO -->
+  <section class="catalogo">
+    <div class="container">
+      <div class="row" id="gridProductos">
+        <!-- Productos inyectados por JS -->
+      </div>
+      <div class="no-products" id="noProductos">
+        <i class="fa fa-search"></i>
+        <p>Sin resultados para tu búsqueda</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKOUT -->
+  <section class="checkout-section" id="checkout">
+    <div class="container">
+      <div id="checkoutForm">
+        <h2>Finalizar Compra</h2>
+        <p class="sub">Completa los datos para confirmar tu pedido</p>
+
+        <div class="row">
+          <div class="col-md-7">
+
+            <!-- Banner medidas -->
+            <div class="medidas-banner">
+              <p><strong>¿Necesitas talla a la medida?</strong><br>Registra tus medidas corporales para que confeccionemos tu prenda perfecta.</p>
+              <a href="medidas.html" class="read_more" style="white-space:nowrap;">Mis medidas</a>
+            </div>
+
+            <!-- Paso 1: Datos personales -->
+            <div class="form-step">
+              <div class="step-header">
+                <div class="step-num">1</div>
+                <span class="step-title">Datos del comprador</span>
+              </div>
+              <div class="row">
+                <div class="col-md-6"><input class="form-input" id="ckNombre" type="text" placeholder="Nombre completo"></div>
+                <div class="col-md-6"><input class="form-input" id="ckEmail" type="email" placeholder="Correo electrónico"></div>
+                <div class="col-md-6"><input class="form-input" id="ckTel" type="tel" placeholder="Teléfono / WhatsApp"></div>
+                <div class="col-md-6"><input class="form-input" id="ckDoc" type="text" placeholder="Cédula o NIT"></div>
+              </div>
+            </div>
+
+            <!-- Paso 2: Dirección -->
+            <div class="form-step">
+              <div class="step-header">
+                <div class="step-num">2</div>
+                <span class="step-title">Dirección de entrega</span>
+              </div>
+              <div class="row">
+                <div class="col-md-8"><input class="form-input" id="ckDireccion" type="text" placeholder="Dirección completa"></div>
+                <div class="col-md-4"><input class="form-input" id="ckApto" type="text" placeholder="Apto / Casa (opcional)"></div>
+                <div class="col-md-6"><input class="form-input" id="ckCiudad" type="text" placeholder="Ciudad" value="Cali"></div>
+                <div class="col-md-6"><input class="form-input" id="ckDpto" type="text" placeholder="Departamento" value="Valle del Cauca"></div>
+              </div>
+            </div>
+
+            <!-- Paso 3: Cupón -->
+            <div class="form-step">
+              <div class="step-header">
+                <div class="step-num">3</div>
+                <span class="step-title">Código de descuento</span>
+              </div>
+              <div class="cupon-wrap">
+                <input class="form-input" id="cuponInput" type="text" placeholder="Ingresa tu cupón" style="margin-bottom:0;">
+                <button class="cupon-btn" onclick="aplicarCupon()">Aplicar</button>
+              </div>
+              <p class="cupon-ok" id="cuponOk"><i class="fa fa-check"></i> Cupón aplicado — 15% de descuento</p>
+            </div>
+
+            <!-- Paso 4: Pago -->
+            <div class="form-step">
+              <div class="step-header">
+                <div class="step-num">4</div>
+                <span class="step-title">Método de pago</span>
+              </div>
+              <div class="pago-opciones">
+                <div class="pago-opt sel" onclick="selPago(this)" data-metodo="PSE">
+                  <i class="fa fa-university"></i> PSE
+                </div>
+                <div class="pago-opt" onclick="selPago(this)" data-metodo="Nequi">
+                  <i class="fa fa-mobile"></i> Nequi
+                </div>
+                <div class="pago-opt" onclick="selPago(this)" data-metodo="Daviplata">
+                  <i class="fa fa-credit-card"></i> Daviplata
+                </div>
+                <div class="pago-opt" onclick="selPago(this)" data-metodo="Tarjeta">
+                  <i class="fa fa-cc-visa"></i> Tarjeta
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="col-md-5">
+            <div class="resumen-card">
+              <h4>Resumen del pedido</h4>
+              <div id="resumenItems"></div>
+              <div class="resumen-line"><span>Subtotal</span><span id="resSubtotal">$0</span></div>
+              <div class="resumen-line"><span>Envío</span><span id="resEnvio">$12.000</span></div>
+              <div class="resumen-line"><span>Descuento</span><span id="resDescuento" style="color:#2ecc71;">$0</span></div>
+              <div class="resumen-line total"><span>Total</span><span id="resTotal">$0</span></div>
+              <button onclick="confirmarPedido()" class="read_more solid" style="display:block;text-align:center;width:100%;margin-top:24px;border:none;font-family:var(--font-body);">
+                <i class="fa fa-lock"></i> Confirmar pedido
+              </button>
+              <p style="font-size:10px;color:#bbbbbb;text-align:center;margin-top:12px;letter-spacing:1px;">
+                <i class="fa fa-shield"></i> Pago seguro y encriptado
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Confirmación -->
+      <div class="confirmacion" id="confirmacion">
+        <i class="fa fa-check-circle"></i>
+        <h3>¡Pedido confirmado!</h3>
+        <p id="msgConfirmacion">Tu pedido ha sido registrado. Recibirás un correo de confirmación<br>y te contactaremos por WhatsApp para coordinar la entrega.</p>
+        <div style="margin-top:30px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+          <a href="tienda.html" class="read_more">Seguir comprando</a>
+          <a href="https://wa.me/573219720497" target="_blank" class="read_more solid"><i class="fa fa-whatsapp"></i> Contactar por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-8 offset-md-2">
+            <ul class="location_icon">
+              <li><a href="#"><i class="fa fa-map-marker"></i></a><br>Cali valle del Cauca</li>
+              <li><a href="https://wa.me/573219720497" target="_blank"><i class="fa fa-whatsapp"></i></a><br>+57 321 972 0497</li>
+              <li><a href="mailto:hola@modazz.co"><i class="fa fa-envelope"></i></a><br>hola@modazz.co</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="copyright"><div class="container"><p>© 2026 MODAZZ. Todos los derechos reservados.</p></div></div>
+    </div>
+  </footer>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+  /* ===== DATOS PRODUCTOS ===== */
+  var PRODUCTOS = [
+    {id:1,nombre:'Chaqueta Urbana',precio:189000,cat:'caballeros',img:'images/z2.png',tallas:['S','M','L','XL'],nuevo:true},
+    {id:2,nombre:'camisa mujer',precio:145000,cat:'damas',img:'images/z3.png',tallas:['XS','S','M','L'],nuevo:false},
+    {id:3,nombre:'camisa hombre',precio:215000,cat:'damas',img:'images/z4.png',tallas:['S','M','L','XL'],nuevo:false},
+    {id:4,nombre:'cmisa niño',precio:98000,cat:'caballeros',img:'images/c2.png',tallas:['28','30','32','34'],nuevo:false},
+    {id:5,nombre:'pantalon hombre',precio:79000,cat:'damas',img:'images/p1.png',tallas:['XS','S','M','L','XL'],nuevo:true},
+    {id:6,nombre:'Falda Midi',precio:115000,cat:'damas',img:'images/p2.png',tallas:['XS','S','M','L'],nuevo:false},
+    {id:7,nombre:'Trench Coat',precio:265000,cat:'caballeros',img:'images/p3.png',tallas:['S','M','L','XL'],nuevo:true},
+    {id:8,nombre:'Top Estructurado',precio:65000,cat:'damas',img:'images/p4.png',tallas:['XS','S','M','L'],nuevo:false},
+    {id:9,nombre:'Conjunto Niño',precio:89000,cat:'ninos',img:'images/p5.png',tallas:['4','6','8','10','12'],nuevo:true},
+    {id:10,nombre:'buso',precio:72000,cat:'ninos',img:'images/moda1.png',tallas:['4','6','8','10'],nuevo:false},
+    {id:11,nombre:'blazer',precio:55000,cat:'ninos',img:'images/moda2.png',tallas:['4','6','8','10','12'],nuevo:false},
+    {id:12,nombre:'jean claro',precio:298000,cat:'mujer',img:'images/moda3.png',tallas:['S','M','L','XL'],nuevo:false},
+  ];
+
+  var catActiva='todos', precioMax=300000, textoBusca='', cuponActivo=false;
+  var carrito=[];
+  var pagoSeleccionado='PSE';
+
+  /* ===== RENDER PRODUCTOS ===== */
+  function renderProductos(){
+    var filt=PRODUCTOS.filter(function(p){
+      var matchCat=catActiva==='todos'||p.cat===catActiva;
+      var matchPrice=p.precio<=precioMax;
+      var matchText=p.nombre.toLowerCase().indexOf(textoBusca.toLowerCase())>-1||textoBusca==='';
+      return matchCat&&matchPrice&&matchText;
+    });
+    var grid=document.getElementById('gridProductos');
+    var noP=document.getElementById('noProductos');
+    document.getElementById('countProductos').textContent=filt.length;
+    if(filt.length===0){grid.innerHTML='';noP.style.display='block';return;}
+    noP.style.display='none';
+    grid.innerHTML=filt.map(function(p){
+      var tallasHtml=p.tallas.map(function(t){return '<button class="talla-btn" onclick="selTalla(this,'+p.id+',\''+t+'\')">'+t+'</button>';}).join('');
+      return '<div class="col-lg-3 col-md-6 col-sm-6 mb-4" data-cat="'+p.cat+'" data-precio="'+p.precio+'">'
+        +'<div class="product_card">'
+        +'<figure><img src="'+p.img+'" alt="'+p.nombre+'" onerror="this.style.display=\'none\'"></figure>'
+        +'<span class="badge-cat">'+p.cat.charAt(0).toUpperCase()+p.cat.slice(1)+'</span>'
+        +(p.nuevo?'<span class="badge-nuevo">Nuevo</span>':'')
+        +'<div class="overlay-btn" onclick="agregarCarrito('+p.id+')">Agregar al carrito</div>'
+        +'<div class="product_card_body"><h3>'+p.nombre+'</h3><span class="price"><span class="currency">$</span>'+p.precio.toLocaleString('es-CO')+'</span></div>'
+        +'<div class="tallas-mini">'+tallasHtml+'</div>'
+        +'</div></div>';
+    }).join('');
+  }
+
+  function filtrar(cat,btn){
+    catActiva=cat;
+    document.querySelectorAll('.filtro-btn').forEach(function(b){b.classList.remove('active');});
+    btn.classList.add('active');
+    renderProductos();
+  }
+  function filtrarPrecio(v){
+    precioMax=parseInt(v);
+    document.getElementById('precioVal').textContent='$'+parseInt(v).toLocaleString('es-CO');
+    renderProductos();
+  }
+  function buscar(v){textoBusca=v;renderProductos();}
+
+  var tallasSeleccionadas={};
+  function selTalla(btn,id,talla){
+    var grupo=btn.closest('.tallas-mini').querySelectorAll('.talla-btn');
+    grupo.forEach(function(b){b.classList.remove('sel');});
+    btn.classList.add('sel');
+    tallasSeleccionadas[id]=talla;
+  }
+
+  /* ===== CARRITO ===== */
+  function agregarCarrito(id){
+    var p=PRODUCTOS.find(function(x){return x.id===id;});
+    var talla=tallasSeleccionadas[id]||p.tallas[0];
+    var key=id+'-'+talla;
+    var ex=carrito.find(function(i){return i.key===key;});
+    if(ex){ex.qty++;}
+    else{carrito.push({key:key,id:id,nombre:p.nombre,precio:p.precio,talla:talla,qty:1});}
+    renderCarrito();
+    document.getElementById('carritoPanel').style.display='block';
+    document.getElementById('carritoOverlay').style.display='block';
+  }
+  function cambiarQty(key,delta){
+    var item=carrito.find(function(i){return i.key===key;});
+    if(!item)return;
+    item.qty+=delta;
+    if(item.qty<=0)carrito=carrito.filter(function(i){return i.key!==key;});
+    renderCarrito();
+  }
+  function renderCarrito(){
+    var total=0,qty=0;
+    var html='';
+    carrito.forEach(function(it){
+      total+=it.precio*it.qty;qty+=it.qty;
+      html+='<div class="carrito-item">'
+        +'<div><div class="item-nombre">'+it.nombre+'</div>'
+        +'<div class="item-meta">Talla: '+it.talla+'</div>'
+        +'<div class="qty-ctrl">'
+        +'<button class="qty-btn" onclick="cambiarQty(\''+it.key+'\',-1)">−</button>'
+        +'<span class="qty-num">'+it.qty+'</span>'
+        +'<button class="qty-btn" onclick="cambiarQty(\''+it.key+'\',1)">+</button>'
+        +'</div></div>'
+        +'<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">'
+        +'<button class="item-remove" onclick="cambiarQty(\''+it.key+'\',-999)">&times;</button>'
+        +'<span class="item-precio">$'+((it.precio*it.qty)).toLocaleString('es-CO')+'</span>'
+        +'</div></div>';
+    });
+    var badge=document.getElementById('cartBadge');
+    if(carrito.length===0){
+      document.getElementById('carritoItems').innerHTML='<p style="color:#aaa;text-align:center;margin-top:50px;font-size:11px;letter-spacing:2px;text-transform:uppercase;">Tu carrito está vacío</p>';
+      document.getElementById('carritoTotal').style.display='none';
+      badge.style.display='none';
+    } else {
+      document.getElementById('carritoItems').innerHTML=html;
+      document.getElementById('totalPrecio').textContent='$'+total.toLocaleString('es-CO');
+      document.getElementById('carritoTotal').style.display='block';
+      badge.textContent=qty;badge.style.display='flex';
+    }
+    actualizarResumen();
+  }
+  function toggleCarrito(e){if(e)e.preventDefault();var p=document.getElementById('carritoPanel');var o=document.getElementById('carritoOverlay');var v=p.style.display==='block';p.style.display=v?'none':'block';o.style.display=v?'none':'block';}
+  function cerrarCarrito(){document.getElementById('carritoPanel').style.display='none';document.getElementById('carritoOverlay').style.display='none';}
+
+  /* ===== CHECKOUT ===== */
+  function actualizarResumen(){
+    var sub=carrito.reduce(function(a,i){return a+i.precio*i.qty;},0);
+    var envio=sub>0?12000:0;
+    var desc=cuponActivo?Math.round(sub*.15):0;
+    var total=sub+envio-desc;
+    var html=carrito.map(function(it){
+      return '<div class="resumen-line"><span>'+it.nombre+' ×'+it.qty+'</span><span>$'+(it.precio*it.qty).toLocaleString('es-CO')+'</span></div>';
+    }).join('');
+    document.getElementById('resumenItems').innerHTML=html;
+    document.getElementById('resSubtotal').textContent='$'+sub.toLocaleString('es-CO');
+    document.getElementById('resEnvio').textContent=envio>0?'$'+envio.toLocaleString('es-CO'):'Gratis';
+    document.getElementById('resDescuento').textContent=desc>0?'-$'+desc.toLocaleString('es-CO'):'$0';
+    document.getElementById('resTotal').textContent='$'+total.toLocaleString('es-CO');
+  }
+  function selPago(el){
+    document.querySelectorAll('.pago-opt').forEach(function(x){x.classList.remove('sel');});
+    el.classList.add('sel');
+    pagoSeleccionado=el.dataset.metodo;
+  }
+  function aplicarCupon(){
+    var cod=document.getElementById('cuponInput').value.trim().toUpperCase();
+    var ok=document.getElementById('cuponOk');
+    if(cod==='MODAZZ15'||cod==='BIENVENIDO'){
+      cuponActivo=true;ok.style.display='block';actualizarResumen();
+      mostrarToast('¡Cupón aplicado! 15% de descuento.');
+    } else {
+      mostrarToast('Cupón no válido. Intenta con MODAZZ15');
+    }
+  }
+  function confirmarPedido(){
+    var nombre=document.getElementById('ckNombre').value.trim();
+    var email=document.getElementById('ckEmail').value.trim();
+    var dir=document.getElementById('ckDireccion').value.trim();
+    if(!nombre||!email||!dir){mostrarToast('Completa nombre, correo y dirección.');return;}
+    if(carrito.length===0){mostrarToast('Tu carrito está vacío.');return;}
+    var sub=carrito.reduce(function(a,i){return a+i.precio*i.qty;},0);
+    var envio=12000;var desc=cuponActivo?Math.round(sub*.15):0;var total=sub+envio-desc;
+    var numPedido='MOD-'+Date.now().toString().slice(-6);
+    var pedidos=JSON.parse(localStorage.getItem('modazz_pedidos')||'[]');
+    pedidos.push({id:numPedido,fecha:new Date().toLocaleDateString('es-CO'),cliente:nombre,email:email,items:JSON.parse(JSON.stringify(carrito)),total:total,estado:'Pendiente',pago:pagoSeleccionado});
+    localStorage.setItem('modazz_pedidos',JSON.stringify(pedidos));
+    document.getElementById('checkoutForm').style.display='none';
+    var conf=document.getElementById('confirmacion');
+    conf.style.display='block';
+    document.getElementById('msgConfirmacion').innerHTML='Pedido <strong style="color:var(--rosa);">'+numPedido+'</strong> registrado correctamente.<br>Recibirás confirmación en <strong>'+email+'</strong> y te contactaremos por WhatsApp.';
+    carrito=[];renderCarrito();
+    conf.scrollIntoView({behavior:'smooth'});
+  }
+
+  /* ===== AUTH ===== */
+  function getUsuarios(){try{return JSON.parse(localStorage.getItem('modazz_usuarios')||'[]');}catch(e){return[];}}
+  function saveUsuarios(arr){localStorage.setItem('modazz_usuarios',JSON.stringify(arr));}
+  function getSesion(){try{return JSON.parse(localStorage.getItem('modazz_sesion')||'null');}catch(e){return null;}}
+  function setSesion(u){localStorage.setItem('modazz_sesion',JSON.stringify(u));}
+  function clearSesion(){localStorage.removeItem('modazz_sesion');}
+  function initAuth(){var s=getSesion();var btn=document.getElementById('textoAuthNav');var ic=document.getElementById('iconAuthNav');if(s){btn.textContent=s.nombre.split(' ')[0];ic.className='fa fa-user-circle';}else{btn.textContent='Registrarse';ic.className='fa fa-user';}}
+  function abrirAuth(e){e.preventDefault();if(getSesion()){abrirMiCuenta(getSesion());}else{document.getElementById('authOverlay').style.display='flex';document.getElementById('authModal').style.display='block';document.body.style.overflow='hidden';}}
+  function cerrarAuth(){document.getElementById('authOverlay').style.display='none';document.getElementById('authModal').style.display='none';document.body.style.overflow='';}
+  function switchTab(t){var l=t==='login';document.getElementById('formLogin').style.display=l?'block':'none';document.getElementById('formRegistro').style.display=l?'none':'block';document.getElementById('tabLogin').style.color=l?'var(--rosa)':'rgba(255,255,255,0.3)';document.getElementById('tabLogin').style.borderBottomColor=l?'var(--rosa)':'transparent';document.getElementById('tabRegistro').style.color=l?'rgba(255,255,255,0.3)':'var(--rosa)';document.getElementById('tabRegistro').style.borderBottomColor=l?'transparent':'var(--rosa)';}
+  function togglePass(id,ic){var inp=document.getElementById(id);inp.type=inp.type==='password'?'text':'password';ic.className=inp.type==='password'?'fa fa-eye':'fa fa-eye-slash';}
+  function validarFortaleza(v){var b=document.getElementById('barraPass'),t=document.getElementById('textoPass'),p=0,c='var(--rosa)';if(!v.length){b.style.width='0%';t.textContent='';return;}if(v.length>=6)p+=30;if(/[A-Z]/.test(v))p+=20;if(/[0-9]/.test(v))p+=25;if(/[^A-Za-z0-9]/.test(v))p+=25;var m=p<=30?'Débil':p<=60?'Regular':p<=80?'Buena':'Fuerte';c=p<=30?'#e74c3c':p<=60?'#f39c12':p<=80?'var(--rosa)':'#2ecc71';b.style.width=p+'%';b.style.background=c;t.textContent=m;t.style.color=c;}
+  function hacerLogin(){var e=document.getElementById('loginEmail').value.trim(),p=document.getElementById('loginPass').value,err=document.getElementById('loginError');if(!e||!p){err.textContent='Completa todos los campos.';err.style.display='block';return;}var u=getUsuarios().find(function(x){return x.email===e&&x.pass===btoa(p);});if(!u){err.textContent='Correo o contraseña incorrectos.';err.style.display='block';return;}setSesion({nombre:u.nombre,email:u.email});cerrarAuth();initAuth();mostrarToast('Bienvenido, '+u.nombre.split(' ')[0]+'!');}
+  function hacerRegistro(){var n=document.getElementById('regNombre').value.trim(),e=document.getElementById('regEmail').value.trim(),p=document.getElementById('regPass').value,err=document.getElementById('regError');if(!n||!e||!p){err.textContent='Completa todos los campos obligatorios.';err.style.display='block';return;}if(p.length<6){err.textContent='La contraseña debe tener mínimo 6 caracteres.';err.style.display='block';return;}var us=getUsuarios();if(us.find(function(x){return x.email===e;})){err.textContent='Ese correo ya está registrado.';err.style.display='block';return;}us.push({nombre:n,email:e,pass:btoa(p),tel:document.getElementById('regTel').value});saveUsuarios(us);setSesion({nombre:n,email:e});cerrarAuth();initAuth();mostrarToast('¡Cuenta creada! Bienvenido/a, '+n.split(' ')[0]+'!');}
+  function abrirMiCuenta(s){var in2=s.nombre.split(' ').map(function(p){return p[0];}).slice(0,2).join('').toUpperCase();document.getElementById('avatarCircle').textContent=in2;document.getElementById('cuentaNombre').textContent=s.nombre;document.getElementById('cuentaEmail').textContent=s.email;document.getElementById('miCuentaPanel').style.display='block';document.getElementById('miCuentaOverlay').style.display='block';}
+  function cerrarMiCuenta(){document.getElementById('miCuentaPanel').style.display='none';document.getElementById('miCuentaOverlay').style.display='none';}
+  function cerrarSesion(){clearSesion();cerrarMiCuenta();initAuth();mostrarToast('Sesión cerrada.');}
+  function mostrarToast(m){var t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--rosa);color:#000;font-family:var(--font-body);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:14px 28px;z-index:99999;white-space:nowrap;';document.body.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .5s';},3000);setTimeout(function(){t.remove();},3600);}
+
+  /* ===== LOADER & SCROLL ===== */
+  window.addEventListener('load',function(){var l=document.getElementById('loaderBg');l.classList.add('hide');setTimeout(function(){l.style.display='none';},600);});
+  window.addEventListener('scroll',function(){document.getElementById('mainHeader').classList.toggle('scrolled',window.scrollY>60);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){cerrarAuth();cerrarMiCuenta();}});
+  document.addEventListener('DOMContentLoaded',function(){renderProductos();renderCarrito();actualizarResumen();initAuth();});
+  </script>
+  <script src="/MODAZZ/js/tienda-db.js"></script>
+</body>
+</html>

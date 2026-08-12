@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel Admin — MODAZZ</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+  <script src="/MODAZZ/js/admin-api.js"></script>
+  <script src="/MODAZZ/js/admin-login.js"></script>
+  <style>
+    :root{--rosa:#e91e8c;--rosa-claro:#f06292;--negro:#1a1a1a;--negro-suave:#f8f8f8;--blanco:#ffffff;--gris-texto:#666666;--borde:#e5e5e5;--font-display:'Cormorant Garamond',Georgia,serif;--font-body:'Montserrat',sans-serif;--tr:0.3s ease;--panel:#ffffff;--sidebar:#1a2b6d;--gris:#666666;--rojo:#e74c3c;--verde:#27ae60;--azul:#3498db}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:var(--font-body);background:#ffffff;color:#1a1a1a;font-size:13px}
+    a{text-decoration:none;color:inherit}
+    ul{list-style:none;padding:0;margin:0}
+    input,select,textarea,button{font-family:var(--font-body)}
+
+    /* LOGIN SCREEN */
+    #loginScreen{position:fixed;inset:0;background:#ffffff;z-index:9999;display:flex;align-items:center;justify-content:center}
+    .login-box{background:var(--panel);border:1px solid rgba(233,30,140,.15);padding:50px 44px;width:100%;max-width:380px}
+    .login-box h2{font-family:var(--font-display);font-size:28px;letter-spacing:3px;margin-bottom:6px;text-align:center}
+    .login-box p{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gris);text-align:center;margin-bottom:32px}
+    .login-inp{width:100%;background:transparent;border:none;border-bottom:1px solid rgba(0,0,0,.15);padding:12px 0;color:#1a1a1a;font-size:12px;letter-spacing:1px;outline:none;margin-bottom:20px;transition:border-color var(--tr)}
+    .login-inp:focus{border-bottom-color:var(--rosa)}
+    .login-inp::placeholder{color:#cccccc;text-transform:uppercase;font-size:10px;letter-spacing:2px}
+    .login-btn{width:100%;background:var(--rosa);border:none;color:#000;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:14px;cursor:pointer;margin-top:8px;transition:opacity .3s}
+    .login-btn:hover{opacity:.85}
+    .login-err{color:var(--rojo);font-size:11px;text-align:center;margin-top:10px;display:none}
+
+    /* LAYOUT */
+    #adminApp{display:none;min-height:100vh}
+    .sidebar{position:fixed;top:0;left:0;width:220px;height:100vh;background:var(--sidebar);border-right:1px solid rgba(255,255,255,.04);overflow-y:auto;z-index:100}
+    .sidebar-logo{padding:24px 20px;border-bottom:1px solid rgba(255,255,255,.04)}
+    .sidebar-logo span{font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:3px}
+    .sidebar-logo span em{color:var(--rosa);font-style:normal}
+    .sidebar-logo small{display:block;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gris);margin-top:2px}
+    .sidebar-nav{padding:16px 0}
+    .nav-section{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#cccccc;padding:12px 20px 6px}
+    .nav-link-item{display:flex;align-items:center;gap:10px;padding:11px 20px;cursor:pointer;transition:all var(--tr);font-size:11px;letter-spacing:1px;color:rgba(255,255,255,.45);border-left:2px solid transparent}
+    .nav-link-item:hover{color:rgba(255,255,255,.8);background:rgba(255,255,255,.03)}
+    .nav-link-item.active{color:var(--rosa);border-left-color:var(--rosa);background:rgba(233,30,140,.06)}
+    .nav-link-item i{width:16px;text-align:center;font-size:13px}
+    .sidebar-footer{position:absolute;bottom:0;left:0;right:0;padding:16px 20px;border-top:1px solid rgba(255,255,255,.04)}
+    .subtab-row{display:flex;gap:6px;margin-bottom:20px;border-bottom:1px solid rgba(0,0,0,.08)}
+    .subtab-btn{background:none;border:none;color:#999999;font-size:11px;letter-spacing:1px;padding:10px 18px;cursor:pointer;border-bottom:2px solid transparent;transition:all var(--tr)}
+    .subtab-btn:hover{color:#333333}
+    .subtab-btn.active{color:var(--rosa);border-bottom-color:var(--rosa)}
+    .subtab-pane{display:none}
+    .subtab-pane.active{display:block}
+    .rol-select{background:#1a1a2e;border:1px solid rgba(255,255,255,.1);color:#fff;font-size:11px;padding:6px 10px;border-radius:2px}
+    .estado-toggle{font-size:10px;font-weight:700;letter-spacing:1px;padding:5px 12px;border-radius:2px;cursor:pointer;border:none}
+    .estado-activo{background:#d4f5dd;color:#1c7a3c}
+    .estado-bloqueado{background:#fde0e0;color:#a81c1c}
+    .seg-card{background:var(--panel);border:1px solid rgba(0,0,0,.08);box-shadow:0 1px 3px rgba(0,0,0,.05);padding:20px 22px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+    .seg-card h5{font-size:13px;font-weight:600;margin-bottom:4px}
+    .seg-card p{font-size:11px;color:var(--gris)}
+    .admin-user{display:flex;align-items:center;gap:10px}
+    .admin-avatar{width:32px;height:32px;border-radius:50%;background:rgba(233,30,140,.15);border:1px solid var(--rosa);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--rosa);flex-shrink:0}
+
+    /* MAIN */
+    .main-content{margin-left:220px;min-height:100vh;padding:0}
+    .topbar{background:var(--panel);border-bottom:1px solid rgba(0,0,0,.07);box-shadow:0 1px 3px rgba(0,0,0,.04);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50}
+    .topbar h1{font-family:var(--font-display);font-size:22px;font-weight:700}
+    .topbar-actions{display:flex;align-items:center;gap:12px}
+    .topbar-btn{background:none;border:1px solid #e0e0e0;color:#888888;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:7px 14px;cursor:pointer;transition:all var(--tr)}
+    .topbar-btn:hover{border-color:var(--rosa);color:var(--rosa)}
+    .topbar-btn.danger:hover{border-color:var(--rojo);color:var(--rojo)}
+    .content-area{padding:28px}
+
+    /* VIEWS */
+    .view{display:none}
+    .view.active{display:block}
+
+    /* STAT CARDS */
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+    .stat-card{background:var(--panel);border:1px solid rgba(0,0,0,.08);box-shadow:0 1px 4px rgba(0,0,0,.05);padding:20px 22px;position:relative;overflow:hidden;transition:border-color var(--tr)}
+    .stat-card:hover{border-color:rgba(233,30,140,.2)}
+    .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+    .stat-card.gold::before{background:var(--rosa)}
+    .stat-card.green::before{background:var(--verde)}
+    .stat-card.blue::before{background:var(--azul)}
+    .stat-card.red::before{background:var(--rojo)}
+    .stat-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gris);margin-bottom:8px}
+    .stat-num{font-family:var(--font-display);font-size:32px;font-weight:700;line-height:1}
+    .stat-sub{font-size:10px;color:var(--gris);margin-top:4px}
+    .stat-icon{position:absolute;top:16px;right:16px;font-size:22px;opacity:.12}
+
+    /* CHARTS */
+    .charts-grid{display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:28px}
+    .chart-card{background:var(--panel);border:1px solid rgba(0,0,0,.08);box-shadow:0 1px 4px rgba(0,0,0,.05);padding:22px}
+    .chart-card h3{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gris);margin-bottom:20px}
+    .chart-wrap{position:relative;height:220px}
+    @media(max-width:900px){.charts-grid{grid-template-columns:1fr}}
+
+    /* TABLES */
+    .table-card{background:var(--panel);border:1px solid rgba(0,0,0,.08);box-shadow:0 1px 4px rgba(0,0,0,.05);margin-bottom:20px}
+    .table-header{padding:16px 20px;border-bottom:1px solid rgba(0,0,0,.07);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .table-header h3{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gris)}
+    .tbl{width:100%;border-collapse:collapse}
+    .tbl th{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#8a8a8a;padding:10px 14px;text-align:left;border-bottom:1px solid rgba(0,0,0,.08)}
+    .tbl td{padding:12px 14px;border-bottom:1px solid rgba(0,0,0,.05);font-size:12px;color:#444444;vertical-align:middle}
+    .tbl tr:last-child td{border-bottom:none}
+    .tbl tr:hover td{background:rgba(0,0,0,.025)}
+    .badge-estado{display:inline-block;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:3px 9px;border-radius:2px}
+    .badge-pendiente{background:rgba(243,156,18,.1);color:#f39c12;border:1px solid rgba(243,156,18,.2)}
+    .badge-proceso{background:rgba(52,152,219,.1);color:#3498db;border:1px solid rgba(52,152,219,.2)}
+    .badge-enviado{background:rgba(233,30,140,.1);color:var(--rosa);border:1px solid rgba(233,30,140,.2)}
+    .badge-entregado{background:rgba(46,204,113,.1);color:var(--verde);border:1px solid rgba(46,204,113,.2)}
+    .badge-cancelado{background:rgba(231,76,60,.1);color:var(--rojo);border:1px solid rgba(231,76,60,.2)}
+    .action-btn{background:none;border:1px solid #e8e8e8;color:#999999;font-size:10px;padding:5px 10px;cursor:pointer;transition:all var(--tr);margin:0 2px}
+    .action-btn:hover{border-color:var(--rosa);color:var(--rosa)}
+    .action-btn.danger:hover{border-color:var(--rojo);color:var(--rojo)}
+
+    /* SEARCH / FILTER */
+    .filter-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .filter-inp{background:transparent;border:1px solid #e8e8e8;padding:7px 12px;color:#1a1a1a;font-size:11px;outline:none;width:200px;transition:border-color var(--tr)}
+    .filter-inp:focus{border-color:var(--rosa)}
+    .filter-inp::placeholder{color:#cccccc}
+    .filter-select{background:#ffffff;border:1px solid #e8e8e8;padding:7px 10px;color:#1a1a1a;font-size:11px;outline:none;cursor:pointer}
+    .filter-select option{background:#ffffff}
+    .add-btn{background:var(--rosa);border:none;color:#000;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:8px 16px;cursor:pointer;transition:opacity .3s}
+    .add-btn:hover{opacity:.85}
+
+    /* MODAL */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;display:none;align-items:center;justify-content:center}
+    .modal-box{background:var(--panel);border:1px solid rgba(233,30,140,.15);box-shadow:0 10px 30px rgba(0,0,0,.2);padding:32px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;position:relative}
+    .modal-box h3{font-family:var(--font-display);font-size:22px;margin-bottom:24px}
+    .modal-close{position:absolute;top:14px;right:18px;background:none;border:none;color:#aaaaaa;font-size:20px;cursor:pointer}
+    .modal-inp{width:100%;background:#f5f5f7;border:1px solid #e8e8e8;padding:10px 12px;color:#1a1a1a;font-size:12px;outline:none;margin-bottom:14px;transition:border-color var(--tr)}
+    .modal-inp:focus{border-color:var(--rosa)}
+    .modal-inp::placeholder{color:#cccccc;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+    .modal-select{width:100%;background:#ffffff;border:1px solid #e8e8e8;padding:10px 12px;color:#1a1a1a;font-size:12px;outline:none;margin-bottom:14px;cursor:pointer}
+    .modal-select option{background:#ffffff}
+    .modal-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#aaaaaa;margin-bottom:6px;display:block}
+    .save-btn{background:var(--rosa);border:none;color:#000;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:12px 28px;cursor:pointer;margin-right:10px}
+    .cancel-btn{background:transparent;border:1px solid #e0e0e0;color:#999999;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:12px 20px;cursor:pointer}
+
+    /* STOCK BAR */
+    .stock-bar{height:4px;background:rgba(0,0,0,.08);border-radius:2px;overflow:hidden;margin-top:4px;width:80px}
+    .stock-fill{height:100%;transition:width .4s}
+
+    /* PROMO */
+    .promo-card{background:var(--panel);border:1px solid rgba(0,0,0,.08);box-shadow:0 1px 4px rgba(0,0,0,.05);padding:20px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+    .promo-card h5{font-size:13px;font-weight:600;color:#1a1a1a;margin:0 0 4px}
+    .promo-card p{font-size:11px;color:var(--gris);margin:0}
+    .promo-badge{font-size:18px;font-weight:700;color:var(--rosa);font-family:var(--font-display)}
+
+    /* REPORTE */
+    .reporte-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+    .rep-num{font-family:var(--font-display);font-size:28px;font-weight:700;color:#1a1a1a}
+    .rep-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gris);margin-top:2px}
+    .top-prod{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.07)}
+    .top-prod-bar{height:3px;background:rgba(233,30,140,.15);margin-top:5px;border-radius:2px;overflow:hidden}
+    .top-prod-fill{height:100%;background:var(--rosa);border-radius:2px}
+
+    /* USUARIOS */
+    .user-avatar-sm{width:32px;height:32px;border-radius:50%;background:rgba(233,30,140,.1);border:1px solid rgba(233,30,140,.2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--rosa);flex-shrink:0}
+
+    /* TOAST */
+    #adminToast{position:fixed;bottom:24px;right:24px;padding:12px 20px;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;z-index:9999;display:none}
+    #adminToast.success{background:var(--verde);color:#000}
+    #adminToast.error{background:var(--rojo);color:#1a1a1a}
+    #adminToast.info{background:var(--rosa);color:#000}
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="loginScreen">
+    <div class="login-box">
+      <h2>MOD<em>AZZ</em></h2>
+      <p>Panel de administración</p>
+      <input class="login-inp" id="adminUser" type="text" placeholder="Usuario" autocomplete="off">
+      <input class="login-inp" id="adminPass" type="password" placeholder="Contraseña" onkeydown="if(event.key==='Enter')loginAdmin()">
+      <button class="login-btn" onclick="loginAdmin()">Ingresar</button>
+      <p class="login-err" id="loginErr">Credenciales incorrectas</p>
+      <p style="font-size:9px;color:#aaaaaa;text-align:center;margin-top:20px;letter-spacing:1px;">Demo: admin / modazz2026</p>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="adminApp">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <span>MOD<em>AZZ</em></span>
+        <small>Panel Administrativo</small>
+      </div>
+      <nav class="sidebar-nav">
+        <p class="nav-section">Principal</p>
+        <div class="nav-link-item active" onclick="showView('dashboard',this)"><i class="fa fa-th-large"></i> Dashboard</div>
+        <p class="nav-section">Módulos</p>
+        <div class="nav-link-item" onclick="showView('usuarios',this)"><i class="fa fa-users"></i> Gestión de Clientes</div>
+        <div class="nav-link-item" onclick="showView('productos',this)"><i class="fa fa-tags"></i> Catálogo de Productos</div>
+        <div class="nav-link-item" onclick="showView('inventario',this)" style="padding-left:38px;font-size:10px;"><i class="fa fa-cubes"></i> Inventario</div>
+        <div class="nav-link-item" onclick="showView('tallaje',this)"><i class="fa fa-male"></i> Tallaje Personalizado</div>
+        <div class="nav-link-item" onclick="showView('carrito',this)"><i class="fa fa-shopping-cart"></i> Carrito de Compras</div>
+        <div class="nav-link-item" onclick="showView('pedidos',this)"><i class="fa fa-shopping-bag"></i> Pedidos <span id="badge-pedidos" style="margin-left:auto;background:var(--rosa);color:#000;border-radius:2px;font-size:9px;font-weight:700;padding:2px 6px;">0</span></div>
+        <div class="nav-link-item" onclick="showView('pagos',this)"><i class="fa fa-credit-card"></i> Pagos</div>
+        <p class="nav-section">Sistema</p>
+        <div class="nav-link-item" onclick="window.open('index.html','_blank')"><i class="fa fa-external-link"></i> Ver tienda</div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="admin-user">
+          <div class="admin-avatar">A</div>
+          <div>
+            <div style="font-size:11px;font-weight:600;">Administrador</div>
+            <div style="font-size:9px;color:rgba(255,255,255,.45);letter-spacing:1px;">admin@modazz.co</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-content">
+      <div class="topbar">
+        <h1 id="topbarTitle">Dashboard</h1>
+        <div class="topbar-actions">
+          <span id="fechaHoy" style="font-size:10px;color:var(--gris);letter-spacing:1px;"></span>
+          <button class="topbar-btn danger" onclick="logoutAdmin()"><i class="fa fa-sign-out"></i> Salir</button>
+        </div>
+      </div>
+
+      <div class="content-area">
+
+        <!-- DASHBOARD -->
+        <div class="view active" id="view-dashboard">
+          <div class="stats-grid" id="statsGrid"></div>
+          <div class="charts-grid">
+            <div class="chart-card"><h3>Ventas últimos 7 días</h3><div class="chart-wrap"><canvas id="chartVentas"></canvas></div></div>
+            <div class="chart-card"><h3>Ventas por categoría</h3><div class="chart-wrap"><canvas id="chartCats"></canvas></div></div>
+          </div>
+          <div class="table-card">
+            <div class="table-header"><h3>Últimos pedidos</h3><span style="font-size:10px;color:var(--gris);cursor:pointer;" onclick="showView('pedidos',null)">Ver todos →</span></div>
+            <div style="overflow-x:auto;"><table class="tbl" id="dashPedidos"></table></div>
+          </div>
+        </div>
+
+        <!-- PEDIDOS -->
+        <div class="view" id="view-pedidos">
+          <div class="table-card">
+            <div class="table-header">
+              <h3>Gestión de pedidos</h3>
+              <div class="filter-row">
+                <input class="filter-inp" type="text" placeholder="Buscar cliente o #pedido..." oninput="filtrarPedidos(this.value)" id="buscarPedido">
+                <select class="filter-select" onchange="filtrarPedidoEstado(this.value)" id="filtroPedidoEstado">
+                  <option value="todos">Todos los estados</option>
+                  <option value="Pendiente">Pendiente</option>
+                  <option value="En proceso">En proceso</option>
+                  <option value="Enviado">Enviado</option>
+                  <option value="Entregado">Entregado</option>
+                  <option value="Cancelado">Cancelado</option>
+                </select>
+              </div>
+            </div>
+            <div style="overflow-x:auto;"><table class="tbl" id="tablaPedidos"></table></div>
+          </div>
+        </div>
+
+        <!-- PRODUCTOS -->
+        <div class="view" id="view-productos">
+          <div class="table-card">
+            <div class="table-header">
+              <h3>Gestión de productos</h3>
+              <div class="filter-row">
+                <input class="filter-inp" type="text" placeholder="Buscar producto..." oninput="filtrarProductos(this.value)">
+                <select class="filter-select" onchange="filtrarProductoCat(this.value)">
+                  <option value="todos">Todas las categorías</option>
+                  <option value="damas">Damas</option>
+                  <option value="caballeros">Caballeros</option>
+                  <option value="ninos">Niños</option>
+                </select>
+                <button class="add-btn" onclick="abrirModalProducto(null)"><i class="fa fa-plus"></i> Nuevo producto</button>
+              </div>
+            </div>
+            <div style="overflow-x:auto;"><table class="tbl" id="tablaProductos"></table></div>
+          </div>
+        </div>
+
+        <!-- INVENTARIO -->
+        <div class="view" id="view-inventario">
+          <div class="table-card">
+            <div class="table-header"><h3>Control de inventario</h3><span style="font-size:10px;color:var(--gris);">Stock actualizado</span></div>
+            <div style="overflow-x:auto;"><table class="tbl" id="tablaInventario"></table></div>
+          </div>
+        </div>
+
+        <!-- CARRITO DE COMPRAS -->
+        <div class="view" id="view-carrito">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <div>
+              <h3 style="font-family:var(--font-display);font-size:24px;">Carrito de Compras — Cupones y descuentos</h3>
+              <p style="font-size:11px;color:var(--gris);margin-top:4px;">Gestiona los códigos de descuento aplicables al carrito de los clientes</p>
+            </div>
+            <button class="add-btn" onclick="abrirModalPromo()"><i class="fa fa-plus"></i> Nuevo cupón</button>
+          </div>
+          <div id="listaPromos"></div>
+        </div>
+
+        <!-- GESTIÓN DE CLIENTES -->
+        <div class="view" id="view-usuarios">
+          <div class="subtab-row">
+            <button class="subtab-btn active" onclick="showSubtab('clientes',this)">Clientes</button>
+            <button class="subtab-btn" onclick="showSubtab('roles',this)">Roles y Permisos</button>
+            <button class="subtab-btn" onclick="showSubtab('seguridad',this)">Seguridad de Cuentas</button>
+          </div>
+
+          <!-- CLIENTES -->
+          <div class="subtab-pane active" id="subtab-clientes">
+            <div class="table-card">
+              <div class="table-header">
+                <h3>Listado de clientes</h3>
+                <div class="filter-row">
+                  <input class="filter-inp" type="text" placeholder="Buscar cliente..." oninput="filtrarUsuarios(this.value)">
+                </div>
+              </div>
+              <div style="overflow-x:auto;"><table class="tbl" id="tablaUsuarios"></table></div>
+            </div>
+          </div>
+
+          <!-- ROLES Y PERMISOS -->
+          <div class="subtab-pane" id="subtab-roles">
+            <div class="table-card">
+              <div class="table-header"><h3>Asignación de roles</h3></div>
+              <div style="overflow-x:auto;"><table class="tbl" id="tablaRoles"></table></div>
+            </div>
+          </div>
+
+          <!-- SEGURIDAD DE CUENTAS -->
+          <div class="subtab-pane" id="subtab-seguridad">
+            <div class="seg-card">
+              <div><h5><i class="fa fa-envelope-o" style="color:var(--rosa);margin-right:6px;"></i>Validación de correos</h5><p id="segValidados">—</p></div>
+            </div>
+            <div class="seg-card">
+              <div><h5><i class="fa fa-key" style="color:var(--rosa);margin-right:6px;"></i>Restablecer contraseñas</h5><p>Genera una contraseña temporal para el cliente seleccionado</p></div>
+            </div>
+            <div id="listaSeguridad"></div>
+          </div>
+        </div>
+
+        <!-- PAGOS -->
+        <div class="view" id="view-pagos">
+          <div class="row mb-4">
+            <div class="col-md-5">
+              <div class="chart-card"><h3>Métodos de pago</h3><div class="chart-wrap"><canvas id="chartPagos"></canvas></div></div>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-header">
+              <h3>Transacciones</h3>
+              <button class="topbar-btn" onclick="exportarReporte()"><i class="fa fa-download"></i> Exportar CSV</button>
+            </div>
+            <div style="overflow-x:auto;"><table class="tbl" id="tablaPagos"></table></div>
+          </div>
+        </div>
+
+        <!-- TALLAJE PERSONALIZADO -->
+        <div class="view" id="view-tallaje">
+          <div class="table-card">
+            <div class="table-header"><h3>Perfiles de tallaje registrados</h3></div>
+            <div style="overflow-x:auto;"><table class="tbl" id="tablaTallaje"></table></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PRODUCTO -->
+  <div class="modal-overlay" id="modalProducto">
+    <div class="modal-box">
+      <button class="modal-close" onclick="cerrarModal('modalProducto')">&times;</button>
+      <h3 id="modalProdTitulo">Nuevo producto</h3>
+      <input type="hidden" id="prodEditId">
+      <label class="modal-label">Nombre del producto</label>
+      <input class="modal-inp" id="prodNombre" placeholder="Nombre">
+      <div class="row"><div class="col-6">
+        <label class="modal-label">Precio (COP)</label>
+        <input class="modal-inp" id="prodPrecio" type="number" placeholder="0">
+      </div><div class="col-6">
+        <label class="modal-label">Categoría</label>
+        <select class="modal-select" id="prodCat"><option value="damas">Damas</option><option value="caballeros">Caballeros</option><option value="ninos">Niños</option></select>
+      </div></div>
+      <label class="modal-label">Ruta de imagen</label>
+      <input class="modal-inp" id="prodImg" placeholder="images/nombre.jpg">
+      <label class="modal-label">Tallas disponibles (separadas por coma)</label>
+      <input class="modal-inp" id="prodTallas" placeholder="XS, S, M, L, XL">
+      <label class="modal-label">Descripción</label>
+      <textarea class="modal-inp" id="prodDesc" rows="2" placeholder="Descripción breve del producto..."></textarea>
+      <div>
+        <button class="save-btn" onclick="guardarProducto()">Guardar</button>
+        <button class="cancel-btn" onclick="cerrarModal('modalProducto')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PROMO -->
+  <div class="modal-overlay" id="modalPromo">
+    <div class="modal-box">
+      <button class="modal-close" onclick="cerrarModal('modalPromo')">&times;</button>
+      <h3>Nuevo cupón de descuento</h3>
+      <label class="modal-label">Código del cupón</label>
+      <input class="modal-inp" id="promoCodigo" placeholder="Ej: VERANO25" style="text-transform:uppercase;">
+      <div class="row"><div class="col-6">
+        <label class="modal-label">Tipo de descuento</label>
+        <select class="modal-select" id="promoTipo"><option value="porcentaje">Porcentaje (%)</option><option value="fijo">Monto fijo ($)</option></select>
+      </div><div class="col-6">
+        <label class="modal-label">Valor</label>
+        <input class="modal-inp" id="promoValor" type="number" placeholder="Ej: 15">
+      </div></div>
+      <div class="row"><div class="col-6">
+        <label class="modal-label">Usos máximos</label>
+        <input class="modal-inp" id="promoUsos" type="number" placeholder="Ej: 100">
+      </div><div class="col-6">
+        <label class="modal-label">Fecha de vencimiento</label>
+        <input class="modal-inp" id="promoFecha" type="date">
+      </div></div>
+      <div>
+        <button class="save-btn" onclick="guardarPromo()">Guardar cupón</button>
+        <button class="cancel-btn" onclick="cerrarModal('modalPromo')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PEDIDO DETALLE -->
+  <div class="modal-overlay" id="modalPedido">
+    <div class="modal-box">
+      <button class="modal-close" onclick="cerrarModal('modalPedido')">&times;</button>
+      <h3 id="modalPedidoTitulo">Detalle del pedido</h3>
+      <div id="modalPedidoBody"></div>
+    </div>
+  </div>
+
+  <div id="adminToast"></div>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+  /* ===== DATOS EN MEMORIA ===== */
+  var PRODUCTOS_ADMIN=[
+    {id:1,nombre:'Chaqueta Urbana',precio:189000,cat:'caballeros',img:'images/chaqueta_urbana.webp',tallas:['S','M','L','XL'],stock:{S:8,M:12,L:5,XL:3},nuevo:true,desc:'Chaqueta de estilo urbano con acabados premium.'},
+    {id:2,nombre:'Vestido Minimal',precio:145000,cat:'damas',img:'images/vestido_minimal.png',tallas:['XS','S','M','L'],stock:{XS:4,S:10,M:7,L:2},nuevo:false,desc:'Vestido de líneas limpias y elegantes.'},
+    {id:3,nombre:'Blazer Clásico',precio:215000,cat:'damas',img:'images/blazer_clasico.png',tallas:['S','M','L','XL'],stock:{S:6,M:9,L:4,XL:1},nuevo:false,desc:'Blazer clásico con corte moderno.'},
+    {id:4,nombre:'Pantalón Sastre',precio:98000,cat:'caballeros',img:'images/pantalon_sastre.png',tallas:['28','30','32','34'],stock:{28:5,30:14,32:11,34:6},nuevo:false,desc:'Pantalón de corte recto en tela sastre.'},
+    {id:5,nombre:'Camisa Oversize',precio:79000,cat:'damas',img:'images/camisa_oversize.png',tallas:['XS','S','M','L','XL'],stock:{XS:3,S:8,M:12,L:6,XL:2},nuevo:true,desc:'Camisa oversize de algodón premium.'},
+    {id:6,nombre:'Falda Midi',precio:115000,cat:'damas',img:'images/falda_midi.png',tallas:['XS','S','M','L'],stock:{XS:2,S:7,M:9,L:3},nuevo:false,desc:'Falda midi de corte en A.'},
+    {id:7,nombre:'Trench Coat',precio:265000,cat:'caballeros',img:'images/trench_coat.png',tallas:['S','M','L','XL'],stock:{S:3,M:6,L:4,XL:2},nuevo:true,desc:'Gabardina clásica con cinturón.'},
+    {id:8,nombre:'Top Estructurado',precio:65000,cat:'damas',img:'images/top_estructurado.png',tallas:['XS','S','M','L'],stock:{XS:5,S:11,M:8,L:4},nuevo:false,desc:'Top con estructura interna y copa.'},
+    {id:9,nombre:'Conjunto Niño',precio:89000,cat:'ninos',img:'images/chaqueta_urbana.webp',tallas:['4','6','8','10','12'],stock:{4:6,6:8,8:10,10:7,12:4},nuevo:true,desc:'Conjunto casual para niños.'},
+    {id:10,nombre:'Vestido Niña',precio:72000,cat:'ninos',img:'images/vestido_minimal.png',tallas:['4','6','8','10'],stock:{4:5,6:9,8:7,10:3},nuevo:false,desc:'Vestido floral para niñas.'},
+    {id:11,nombre:'Pantalón Niño',precio:55000,cat:'ninos',img:'images/pantalon_sastre.png',tallas:['4','6','8','10','12'],stock:{4:4,6:6,8:8,10:5,12:3},nuevo:false,desc:'Pantalón cómodo para niños.'},
+    {id:12,nombre:'Abrigo Premium',precio:298000,cat:'caballeros',img:'images/trench_coat.png',tallas:['S','M','L','XL'],stock:{S:2,M:4,L:3,XL:1},nuevo:false,desc:'Abrigo de lana premium de temporada.'}
+  ];
+
+  var PROMOS_ADMIN=[
+    {id:1,codigo:'MODAZZ15',tipo:'porcentaje',valor:15,usos:100,usados:23,fecha:'2026-12-31',activo:true},
+    {id:2,codigo:'BIENVENIDO',tipo:'porcentaje',valor:15,usos:500,usados:87,fecha:'2026-12-31',activo:true},
+    {id:3,codigo:'VERANO10',tipo:'porcentaje',valor:10,usos:200,usados:200,fecha:'2026-06-30',activo:false}
+  ];
+
+  var catFiltroActual='todos', textoBusqActual='', textoBusqPedido='', estadoPedidoActual='todos';
+  var catFiltroProducto='todos';
+  var chartVentasInst,chartCatsInst,chartMesesInst,chartPagosInst,chartCatsRepInst;
+
+  /* ===== HELPERS ===== */
+  function getPedidos(){try{return JSON.parse(localStorage.getItem('modazz_pedidos')||'[]');}catch(e){return[];}}
+  function savePedidos(arr){localStorage.setItem('modazz_pedidos',JSON.stringify(arr));}
+  function getUsuarios(){try{return JSON.parse(localStorage.getItem('modazz_usuarios')||'[]');}catch(e){return[];}}
+  function getPromos(){var p=JSON.parse(localStorage.getItem('modazz_promos')||'null');if(!p){p=PROMOS_ADMIN;localStorage.setItem('modazz_promos',JSON.stringify(p));}return p;}
+  function savePromos(arr){localStorage.setItem('modazz_promos',JSON.stringify(arr));}
+  function getProductos(){var p=JSON.parse(localStorage.getItem('modazz_productos_admin')||'null');if(!p){p=PRODUCTOS_ADMIN;localStorage.setItem('modazz_productos_admin',JSON.stringify(p));}return p;}
+  function saveProductos(arr){localStorage.setItem('modazz_productos_admin',JSON.stringify(arr));}
+  function fmtCOP(n){return'$'+Math.round(n).toLocaleString('es-CO');}
+  function badgeEstado(e){var cls={Pendiente:'pendiente','En proceso':'proceso',Enviado:'enviado',Entregado:'entregado',Cancelado:'cancelado'};return'<span class="badge-estado badge-'+(cls[e]||'pendiente')+'">'+e+'</span>';}
+  function toast(msg,tipo){var t=document.getElementById('adminToast');t.textContent=msg;t.className=tipo||'info';t.style.display='block';setTimeout(function(){t.style.display='none';},3000);}
+  function cerrarModal(id){document.getElementById(id).style.display='none';}
+
+  /* ===== LOGIN ===== */
+  function loginAdmin(){
+    var email=document.getElementById('adminUser').value.trim();
+    var pass=document.getElementById('adminPass').value;
+    var err=document.getElementById('loginErr');
+    
+    if (!email || !pass) {
+      err.style.display='block';
+      err.textContent='Por favor completa todos los campos';
+      return;
+    }
+    
+    fetch('/MODAZZ/api/login.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: pass })
+    })
+    .then(function(response) { return response.json(); })
+    .then(function(data) {
+      console.log('Respuesta login:', data);
+      
+      if(!data.ok) {
+        err.style.display='block';
+        err.textContent=data.error || 'Error al iniciar sesión';
+        return;
+      }
+      
+      if(data.usuario.rol !== 'Administrador') {
+        err.style.display='block';
+        err.textContent='Solo administradores pueden acceder';
+        return;
+      }
+      
+      // Inicializar ADMIN_API
+      ADMIN_API.usuario = data.usuario;
+      
+      // Mostrar interfaz admin
+      document.getElementById('loginScreen').style.display='none';
+      document.getElementById('adminApp').style.display='block';
+      document.querySelector('.admin-avatar').textContent=data.usuario.nombre.charAt(0).toUpperCase();
+      document.querySelector('.sidebar-footer div:nth-child(2) div:first-child').textContent=data.usuario.nombre;
+      document.querySelector('.sidebar-footer div:nth-child(2) div:last-child').textContent=data.usuario.email;
+      
+      // Inicializar dashboard
+      initAdmin();
+      err.style.display='none';
+    })
+    .catch(function(error) {
+      console.error('Error:', error);
+      err.style.display='block';
+      err.textContent='Error de conexión al servidor';
+    });
+  }
+  
+  function logoutAdmin(){
+    fetch('/MODAZZ/api/logout.php', { method: 'POST' })
+    .then(function() {
+      document.getElementById('adminApp').style.display='none';
+      document.getElementById('loginScreen').style.display='flex';
+      document.getElementById('adminUser').value='';
+      document.getElementById('adminPass').value='';
+      ADMIN_API.usuario=null;
+    })
+    .catch(function(error) {
+      console.error('Error:', error);
+      document.getElementById('adminApp').style.display='none';
+      document.getElementById('loginScreen').style.display='flex';
+    });
+  }
+
+  /* ===== NAVEGACIÓN ===== */
+  function showView(v,btn){
+    document.querySelectorAll('.view').forEach(function(x){x.classList.remove('active');});
+    document.getElementById('view-'+v).classList.add('active');
+    document.querySelectorAll('.nav-link-item').forEach(function(x){x.classList.remove('active');});
+    if(btn)btn.classList.add('active');
+    var titles={dashboard:'Dashboard',pedidos:'Pedidos',productos:'Catálogo de Productos',inventario:'Inventario',carrito:'Carrito de Compras',usuarios:'Gestión de Clientes',pagos:'Pagos',tallaje:'Tallaje Personalizado'};
+    document.getElementById('topbarTitle').textContent=titles[v]||v;
+    if(v==='pedidos')renderPedidos();
+    if(v==='productos')renderProductos();
+    if(v==='inventario')renderInventario();
+    if(v==='usuarios'){
+      renderClientes();
+    }
+    if(v==='pagos')renderPagos();
+    if(v==='carrito')renderCarrito();
+    if(v==='tallaje')renderTallaje();
+  }
+
+  /* ===== DASHBOARD ===== */
+  function initAdmin(){
+    document.getElementById('fechaHoy').textContent=new Date().toLocaleDateString('es-CO',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    renderDashboard();
+  }
+
+  function renderDashboard(){
+    ADMIN_API.getEstadisticas().then(function(stats) {
+      var totalVentas=stats.totalVentas||0;
+      var pedidosPendientes=stats.pedidosPendientes||0;
+      
+      document.getElementById('statsGrid').innerHTML=
+        '<div class="stat-card gold"><div class="stat-label">Ingresos totales</div><div class="stat-num">$'+(totalVentas).toLocaleString('es-CO')+'</div><div class="stat-sub">'+(stats.totalPedidos||0)+' pedidos registrados</div><i class="fa fa-money stat-icon"></i></div>'
+        +'<div class="stat-card green"><div class="stat-label">Pedidos totales</div><div class="stat-num">'+(stats.totalPedidos||0)+'</div><div class="stat-sub">'+pedidosPendientes+' pendientes</div><i class="fa fa-shopping-bag stat-icon"></i></div>'
+        +'<div class="stat-card blue"><div class="stat-label">Clientes registrados</div><div class="stat-num">'+(stats.totalClientes||0)+'</div><div class="stat-sub">En la base de datos</div><i class="fa fa-users stat-icon"></i></div>'
+        +'<div class="stat-card red"><div class="stat-label">Productos activos</div><div class="stat-num">'+(stats.totalProductos||0)+'</div><div class="stat-sub">3 categorías</div><i class="fa fa-tags stat-icon"></i></div>';
+
+      document.getElementById('badge-pedidos').textContent=pedidosPendientes;
+    }).catch(function(err) {
+      console.error('Error cargando estadísticas:', err);
+      toast('Error al cargar estadísticas', 'error');
+    });
+
+    // Últimos pedidos
+    ADMIN_API.getPedidos().then(function(pedidos) {
+      var ultimos=pedidos.slice(-5).reverse();
+      document.getElementById('dashPedidos').innerHTML=
+        '<thead><tr><th>Pedido</th><th>Cliente</th><th>Total</th><th>Pago</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>'
+        +ultimos.map(function(p){
+          return '<tr><td style="color:var(--rosa);">'+p.id+'</td><td>'+p.nombre_cliente+'</td><td>$'+(parseFloat(p.total||0)).toLocaleString('es-CO')+'</td><td>'+p.metodo_pago+'</td><td>'+badgeEstado(p.estado)+'</td>'
+            +'<td><button class="action-btn" onclick="verDetallePedido(\''+p.id+'\')"><i class="fa fa-eye"></i></button>'
+            +'<button class="action-btn" onclick="cambiarEstadoPedido(\''+p.id+'\')"><i class="fa fa-refresh"></i></button></td></tr>';
+        }).join('')+'</tbody>';
+    }).catch(function(err) {
+      console.error('Error cargando pedidos:', err);
+    });
+
+    // Charts
+    var dias=['Lun','Mar','Mié','Jue','Vie','Sáb','Hoy'];
+    var ventasDias=[85000,142000,98000,210000,175000,320000,0];
+    if(chartVentasInst)chartVentasInst.destroy();
+    chartVentasInst=new Chart(document.getElementById('chartVentas').getContext('2d'),{type:'line',data:{labels:dias,datasets:[{label:'Ventas',data:ventasDias,borderColor:'#c9a84c',backgroundColor:'rgba(233,30,140,0.07)',tension:0.4,fill:true,pointBackgroundColor:'#c9a84c',pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'rgba(0,0,0,0.45)',font:{size:10}},grid:{color:'rgba(0,0,0,0.06)'}},y:{ticks:{color:'rgba(0,0,0,0.45)',font:{size:10},callback:function(v){return'$'+Math.round(v/1000)+'k';}},grid:{color:'rgba(0,0,0,0.06)'}}}}});
+
+    if(chartCatsInst)chartCatsInst.destroy();
+    chartCatsInst=new Chart(document.getElementById('chartCats').getContext('2d'),{type:'doughnut',data:{labels:['Damas','Caballeros','Niños'],datasets:[{data:[45,35,20],backgroundColor:['#c9a84c','rgba(233,30,140,0.4)','rgba(233,30,140,0.15)'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'rgba(0,0,0,0.5)',font:{size:10}}}}}});
+  }
+
+  /* ===== PEDIDOS ===== */
+  function renderPedidos(){
+    ADMIN_API.getPedidos().then(function(pedidos) {
+      var filtrado=pedidos.filter(function(p){
+        var texto=(textoBusqPedido||'').toLowerCase();
+        var matchTexto=!texto||(p.nombre_cliente||'').toLowerCase().includes(texto)||(p.id||'').toLowerCase().includes(texto);
+        var matchEstado=(estadoPedidoActual==='todos'||p.estado===estadoPedidoActual);
+        return matchTexto&&matchEstado;
+      }).reverse();
+      
+      document.getElementById('tablaPedidos').innerHTML=
+        '<thead><tr><th>#Pedido</th><th>Cliente</th><th>Email</th><th>Total</th><th>Pago</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>'
+        +(filtrado.length?filtrado.map(function(p){
+          return '<tr><td style="color:var(--rosa);font-weight:600;">'+p.id+'</td><td>'+p.nombre_cliente+'</td><td style="font-size:11px;color:var(--gris);">'+p.email_cliente+'</td><td>$'+parseFloat(p.total||0).toLocaleString('es-CO')+'</td><td>'+p.metodo_pago+'</td><td style="font-size:11px;">'+new Date(p.fecha).toLocaleDateString('es-CO')+'</td><td>'+badgeEstado(p.estado)+'</td>'
+            +'<td><button class="action-btn" onclick="verDetallePedido(\''+p.id+'\')"><i class="fa fa-eye"></i></button>'
+            +'<button class="action-btn" onclick="cambiarEstadoPedido(\''+p.id+'\')"><i class="fa fa-refresh"></i></button></td></tr>';
+        }).join(''):'<tr><td colspan="8" style="text-align:center;padding:40px;color:#bbbbbb;">No hay pedidos registrados aún.</td></tr>')
+        +'</tbody>';
+    });
+  }
+  
+  function filtrarPedidos(v){textoBusqPedido=v;renderPedidos();}
+  function filtrarPedidoEstado(v){estadoPedidoActual=v;renderPedidos();}
+  
+  function verDetallePedido(id){
+    ADMIN_API.getPedidos().then(function(pedidos) {
+      var p=pedidos.find(function(x){return x.id===id;});
+      if(!p)return;
+      
+      var items=p.items?p.items.map(function(it){
+        return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.07);font-size:12px;"><span>'+it.nombre+' ('+it.talla+') ×'+it.cantidad+'</span><span style="color:var(--rosa);">$'+(parseFloat(it.precio)*it.cantidad).toLocaleString('es-CO')+'</span></div>';
+      }).join(''):'';
+      
+      document.getElementById('modalPedidoTitulo').textContent='Pedido '+p.id;
+      document.getElementById('modalPedidoBody').innerHTML=
+        '<p style="font-size:11px;color:var(--gris);letter-spacing:1px;margin-bottom:16px;">'+new Date(p.fecha).toLocaleDateString('es-CO')+' · '+p.metodo_pago+' · '+badgeEstado(p.estado)+'</p>'
+        +'<div style="margin-bottom:16px;"><strong style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#aaaaaa;">Cliente</strong><p style="font-size:13px;margin-top:4px;">'+p.nombre_cliente+' · '+p.email_cliente+'</p></div>'
+        +'<div style="margin-bottom:16px;"><strong style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#aaaaaa;">Dirección</strong><p style="font-size:13px;margin-top:4px;">'+p.direccion+'</p></div>'
+        +(items?'<div style="margin-bottom:16px;"><strong style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#aaaaaa;">Productos</strong>'+items+'</div>':'')
+        +'<div style="text-align:right;padding-top:12px;"><span style="font-size:20px;font-family:var(--font-display);color:var(--rosa);">$'+(parseFloat(p.total||0)).toLocaleString('es-CO')+'</span></div>'
+        +'<div style="margin-top:20px;"><label style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#aaaaaa;display:block;margin-bottom:8px;">Cambiar estado</label>'
+        +'<select class="modal-select" id="nuevoEstado"><option>Pendiente</option><option>En proceso</option><option>Enviado</option><option>Entregado</option><option>Cancelado</option></select>'
+        +'<button class="save-btn" style="margin-top:8px;" onclick="aplicarEstadoPedido(\''+p.id+'\')">Actualizar</button></div>';
+      document.getElementById('modalPedido').style.display='flex';
+      document.getElementById('nuevoEstado').value=p.estado;
+    });
+  }
+  
+  function aplicarEstadoPedido(id){
+    var nuevoEstado=document.getElementById('nuevoEstado').value;
+    ADMIN_API.actualizarPedido(id, nuevoEstado).then(function(ok) {
+      if(ok) {
+        cerrarModal('modalPedido');
+        renderPedidos();
+        renderDashboard();
+        toast('Estado actualizado a: '+nuevoEstado);
+      } else {
+        toast('Error al actualizar pedido', 'error');
+      }
+    });
+  }
+  
+  function cambiarEstadoPedido(id){
+    ADMIN_API.getPedidos().then(function(pedidos) {
+      var p=pedidos.find(function(x){return x.id===id;});
+      if(!p)return;
+      var estados=['Pendiente','En proceso','Enviado','Entregado','Cancelado'];
+      var idxActual=estados.indexOf(p.estado);
+      var nuevoIdx=(idxActual+1)%estados.length;
+      var nuevoEstado=estados[nuevoIdx];
+      ADMIN_API.actualizarPedido(id, nuevoEstado).then(function(ok) {
+        if(ok) {
+          renderPedidos();
+          renderDashboard();
+          toast('Pedido '+id+' → '+nuevoEstado);
+        }
+      });
+    });
+  }
+  function eliminarPedido(id){
+    if(!confirm('¿Eliminar pedido '+id+'?'))return;
+    var p=getPedidos().filter(function(x){return x.id!==id;});savePedidos(p);renderPedidos();renderDashboard();toast('Pedido eliminado','error');
+  }
+
+  /* ===== PRODUCTOS ===== */
+  function renderProductos(){
+    var prods=getProductos().filter(function(p){
+      var matchCat=catFiltroProducto==='todos'||p.cat===catFiltroProducto;
+      var matchText=!textoBusqActual||p.nombre.toLowerCase().includes(textoBusqActual.toLowerCase());
+      return matchCat&&matchText;
+    });
+    document.getElementById('tablaProductos').innerHTML=
+      '<thead><tr><th>ID</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Tallas</th><th>Stock total</th><th>Acciones</th></tr></thead><tbody>'
+      +prods.map(function(p){
+        var stockTotal=Object.values(p.stock||{}).reduce(function(a,b){return a+b;},0);
+        var stockColor=stockTotal<=5?'var(--rojo)':stockTotal<=10?'#f39c12':'var(--verde)';
+        return '<tr><td style="color:#aaaaaa;">#'+p.id+'</td><td style="font-weight:500;">'+p.nombre+'</td>'
+          +'<td><span style="font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border:1px solid rgba(233,30,140,.2);color:var(--rosa);">'+p.cat+'</span></td>'
+          +'<td>'+fmtCOP(p.precio)+'</td>'
+          +'<td style="font-size:11px;color:#999999;">'+p.tallas.join(', ')+'</td>'
+          +'<td><span style="color:'+stockColor+';font-weight:600;">'+stockTotal+'</span></td>'
+          +'<td><button class="action-btn" onclick="abrirModalProducto('+p.id+')"><i class="fa fa-edit"></i></button>'
+          +'<button class="action-btn danger" onclick="eliminarProducto('+p.id+')"><i class="fa fa-trash"></i></button></td></tr>';
+      }).join('')+'</tbody>';
+  }
+  function filtrarProductos(v){textoBusqActual=v;renderProductos();}
+  function filtrarProductoCat(v){catFiltroProducto=v;renderProductos();}
+  function abrirModalProducto(id){
+    var prods=getProductos();
+    if(id===null){
+      document.getElementById('modalProdTitulo').textContent='Nuevo producto';
+      ['prodEditId','prodNombre','prodPrecio','prodImg','prodTallas','prodDesc'].forEach(function(f){document.getElementById(f).value='';});
+      document.getElementById('prodCat').value='damas';
+    } else {
+      var p=prods.find(function(x){return x.id===id;});if(!p)return;
+      document.getElementById('modalProdTitulo').textContent='Editar: '+p.nombre;
+      document.getElementById('prodEditId').value=p.id;
+      document.getElementById('prodNombre').value=p.nombre;
+      document.getElementById('prodPrecio').value=p.precio;
+      document.getElementById('prodCat').value=p.cat;
+      document.getElementById('prodImg').value=p.img||'';
+      document.getElementById('prodTallas').value=p.tallas.join(', ');
+      document.getElementById('prodDesc').value=p.desc||'';
+    }
+    document.getElementById('modalProducto').style.display='flex';
+  }
+  function guardarProducto(){
+    var nombre=document.getElementById('prodNombre').value.trim();
+    var precio=parseFloat(document.getElementById('prodPrecio').value);
+    if(!nombre||!precio){toast('Nombre y precio son obligatorios','error');return;}
+    var prods=getProductos();
+    var editId=parseInt(document.getElementById('prodEditId').value)||0;
+    var tallas=document.getElementById('prodTallas').value.split(',').map(function(t){return t.trim();}).filter(Boolean);
+    if(editId){
+      var idx=prods.findIndex(function(x){return x.id===editId;});
+      if(idx>-1){prods[idx].nombre=nombre;prods[idx].precio=precio;prods[idx].cat=document.getElementById('prodCat').value;prods[idx].img=document.getElementById('prodImg').value;prods[idx].tallas=tallas;prods[idx].desc=document.getElementById('prodDesc').value;}
+    } else {
+      var newId=Math.max.apply(null,prods.map(function(p){return p.id;}))+1;
+      var stock={};tallas.forEach(function(t){stock[t]=0;});
+      prods.push({id:newId,nombre:nombre,precio:precio,cat:document.getElementById('prodCat').value,img:document.getElementById('prodImg').value,tallas:tallas,stock:stock,nuevo:true,desc:document.getElementById('prodDesc').value});
+    }
+    saveProductos(prods);cerrarModal('modalProducto');renderProductos();toast('Producto guardado');
+  }
+  function eliminarProducto(id){
+    if(!confirm('¿Eliminar este producto?'))return;
+    var p=getProductos().filter(function(x){return x.id!==id;});saveProductos(p);renderProductos();toast('Producto eliminado','error');
+  }
+
+  /* ===== INVENTARIO ===== */
+  function renderInventario(){
+    var prods=getProductos();
+    var rows=prods.map(function(p){
+      var tallas=Object.entries(p.stock||{});
+      return tallas.map(function(entry){
+        var talla=entry[0],qty=entry[1];
+        var pct=Math.min(100,qty/20*100);
+        var color=qty===0?'var(--rojo)':qty<=3?'#f39c12':'var(--verde)';
+        return '<tr>'
+          +'<td style="font-weight:500;">'+p.nombre+'</td>'
+          +'<td><span style="font-size:9px;text-transform:uppercase;color:var(--rosa);letter-spacing:1px;">'+p.cat+'</span></td>'
+          +'<td style="font-weight:600;">'+talla+'</td>'
+          +'<td><div style="display:flex;align-items:center;gap:8px;"><span style="font-weight:700;color:'+color+';">'+qty+'</span><div class="stock-bar"><div class="stock-fill" style="width:'+pct+'%;background:'+color+';"></div></div></div></td>'
+          +'<td><button class="action-btn" onclick="actualizarStock('+p.id+',\''+talla+'\',1)">+</button>'
+          +'<button class="action-btn danger" onclick="actualizarStock('+p.id+',\''+talla+'\',-1)">−</button></td></tr>';
+      }).join('');
+    }).join('');
+    document.getElementById('tablaInventario').innerHTML=
+      '<thead><tr><th>Producto</th><th>Categoría</th><th>Talla</th><th>Stock</th><th>Ajustar</th></tr></thead><tbody>'+rows+'</tbody>';
+  }
+  function actualizarStock(id,talla,delta){
+    var prods=getProductos();var p=prods.find(function(x){return x.id===id;});
+    if(!p||!p.stock)return;
+    p.stock[talla]=Math.max(0,(p.stock[talla]||0)+delta);
+    saveProductos(prods);renderInventario();toast('Stock actualizado');
+  }
+
+  /* ===== PROMOCIONES ===== */
+  function renderPromos(){
+    var promos=getPromos();
+    document.getElementById('listaPromos').innerHTML=promos.map(function(p,i){
+      var pct=Math.min(100,p.usados/p.usos*100);
+      return '<div class="promo-card">'
+        +'<div style="flex:1;">'
+        +'<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">'
+        +'<h5>'+p.codigo+'</h5>'
+        +(p.activo?'<span style="font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;background:rgba(46,204,113,.1);color:var(--verde);border:1px solid rgba(46,204,113,.2);">Activo</span>':'<span style="font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;background:rgba(231,76,60,.1);color:var(--rojo);border:1px solid rgba(231,76,60,.2);">Vencido</span>')
+        +'</div>'
+        +'<p>'+p.tipo.charAt(0).toUpperCase()+p.tipo.slice(1)+': '+(p.tipo==='porcentaje'?p.valor+'%':fmtCOP(p.valor))+' · Vence: '+p.fecha+'</p>'
+        +'<div style="margin-top:8px;display:flex;align-items:center;gap:8px;"><div class="stock-bar" style="width:120px;"><div class="stock-fill" style="width:'+pct+'%;background:var(--rosa);"></div></div><span style="font-size:10px;color:#aaaaaa;">'+p.usados+'/'+p.usos+' usos</span></div>'
+        +'</div>'
+        +'<div class="promo-badge">'+(p.tipo==='porcentaje'?'-'+p.valor+'%':'-'+fmtCOP(p.valor))+'</div>'
+        +'<div style="display:flex;flex-direction:column;gap:6px;">'
+        +'<button class="action-btn" onclick="togglePromo('+i+')">'+(p.activo?'Desactivar':'Activar')+'</button>'
+        +'<button class="action-btn danger" onclick="eliminarPromo('+i+')"><i class="fa fa-trash"></i></button>'
+        +'</div></div>';
+    }).join('');
+  }
+  function abrirModalPromo(){document.getElementById('modalPromo').style.display='flex';}
+  function guardarPromo(){
+    var cod=document.getElementById('promoCodigo').value.trim().toUpperCase();
+    var tipo=document.getElementById('promoTipo').value;
+    var val=parseFloat(document.getElementById('promoValor').value);
+    var usos=parseInt(document.getElementById('promoUsos').value)||100;
+    var fecha=document.getElementById('promoFecha').value;
+    if(!cod||!val){toast('Código y valor son obligatorios','error');return;}
+    var promos=getPromos();
+    promos.push({id:Date.now(),codigo:cod,tipo:tipo,valor:val,usos:usos,usados:0,fecha:fecha||'2026-12-31',activo:true});
+    savePromos(promos);cerrarModal('modalPromo');renderPromos();toast('Cupón creado: '+cod);
+  }
+  function togglePromo(i){var p=getPromos();p[i].activo=!p[i].activo;savePromos(p);renderPromos();}
+  function eliminarPromo(i){if(!confirm('¿Eliminar cupón?'))return;var p=getPromos();p.splice(i,1);savePromos(p);renderPromos();toast('Cupón eliminado','error');}
+
+  /* ===== USUARIOS ===== */
+  function showSubtab(t,btn){
+    document.querySelectorAll('#view-usuarios .subtab-pane').forEach(function(x){x.classList.remove('active');});
+    document.getElementById('subtab-'+t).classList.add('active');
+    document.querySelectorAll('#view-usuarios .subtab-btn').forEach(function(x){x.classList.remove('active');});
+    if(btn)btn.classList.add('active');
+    if(t==='clientes')renderUsuarios();
+    if(t==='roles')renderRoles();
+    if(t==='seguridad')renderSeguridad();
+  }
+  function renderUsuarios(){
+    var users=getUsuarios();
+    var busq=document.querySelector('#view-usuarios .filter-inp')?document.querySelector('#view-usuarios .filter-inp').value.toLowerCase():'';
+    var filt=users.filter(function(u){return!busq||u.nombre.toLowerCase().includes(busq)||u.email.toLowerCase().includes(busq);});
+    var medidas=JSON.parse(localStorage.getItem('modazz_medidas')||'[]');
+    document.getElementById('tablaUsuarios').innerHTML=
+      '<thead><tr><th></th><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Rol</th><th>Estado</th><th>Medidas</th><th>Acciones</th></tr></thead><tbody>'
+      +(filt.length?filt.map(function(u){
+        var ini=u.nombre.split(' ').map(function(p){return p[0];}).slice(0,2).join('').toUpperCase();
+        var tieneMedidas=medidas.some(function(m){return m.usuario===u.email;});
+        var rol=u.rol||'Cliente';
+        var estado=u.estado||'Activo';
+        var estClase=estado==='Activo'?'estado-activo':'estado-bloqueado';
+        return '<tr><td><div class="user-avatar-sm">'+ini+'</div></td>'
+          +'<td style="font-weight:500;">'+u.nombre+'</td>'
+          +'<td style="font-size:11px;color:var(--gris);">'+u.email+'</td>'
+          +'<td style="font-size:11px;">'+( u.tel||'—')+'</td>'
+          +'<td style="font-size:11px;">'+rol+'</td>'
+          +'<td><span class="estado-toggle '+estClase+'" onclick="toggleEstadoUsuario(\''+u.email+'\')">'+estado+'</span></td>'
+          +'<td>'+(tieneMedidas?'<span style="color:var(--verde);font-size:10px;"><i class="fa fa-check"></i> Sí</span>':'<span style="color:#999999;font-size:10px;">No</span>')+'</td>'
+          +'<td style="white-space:nowrap;">'
+          +'<button class="action-btn" title="Ver perfil" onclick="verPerfilCliente(\''+u.email+'\')"><i class="fa fa-eye"></i></button> '
+          +'<button class="action-btn" title="Editar" onclick="editarCliente(\''+u.email+'\')"><i class="fa fa-pencil"></i></button> '
+          +'<button class="action-btn danger" title="Eliminar" onclick="eliminarUsuario(\''+u.email+'\')"><i class="fa fa-trash"></i></button>'
+          +'</td></tr>';
+      }).join(''):'<tr><td colspan="8" style="text-align:center;padding:40px;color:#bbbbbb;">No hay clientes registrados aún.</td></tr>')
+      +'</tbody>';
+  }
+  function filtrarUsuarios(v){renderUsuarios();}
+  function verPerfilCliente(email){
+    var u=getUsuarios().find(function(x){return x.email===email;});if(!u)return;
+    alert('Perfil del cliente\n\nNombre: '+u.nombre+'\nCorreo: '+u.email+'\nTeléfono: '+(u.tel||'—')+'\nRol: '+(u.rol||'Cliente')+'\nEstado: '+(u.estado||'Activo'));
+  }
+  function editarCliente(email){
+    var users=getUsuarios();var i=users.findIndex(function(x){return x.email===email;});if(i<0)return;
+    var nuevoNombre=prompt('Nombre completo:',users[i].nombre);if(nuevoNombre===null)return;
+    var nuevoTel=prompt('Teléfono:',users[i].tel||'');if(nuevoTel===null)return;
+    users[i].nombre=nuevoNombre.trim()||users[i].nombre;users[i].tel=nuevoTel.trim();
+    saveUsuarios(users);renderUsuarios();toast('Información del cliente actualizada');
+  }
+  function toggleEstadoUsuario(email){
+    var users=getUsuarios();var i=users.findIndex(function(x){return x.email===email;});if(i<0)return;
+    var actual=users[i].estado||'Activo';
+    users[i].estado=actual==='Activo'?'Bloqueado':'Activo';
+    saveUsuarios(users);renderUsuarios();
+    toast(users[i].estado==='Bloqueado'?'Cliente bloqueado':'Cliente activado',users[i].estado==='Bloqueado'?'error':'info');
+  }
+  function eliminarUsuario(email){
+    if(!confirm('¿Eliminar este cliente?'))return;
+    var u=getUsuarios().filter(function(x){return x.email!==email;});
+    saveUsuarios(u);renderUsuarios();toast('Cliente eliminado','error');
+  }
+
+  /* ===== ROLES Y PERMISOS ===== */
+  function renderRoles(){
+    var users=getUsuarios();
+    document.getElementById('tablaRoles').innerHTML=
+      '<thead><tr><th>Nombre</th><th>Correo</th><th>Rol asignado</th></tr></thead><tbody>'
+      +(users.length?users.map(function(u){
+        var rol=u.rol||'Cliente';
+        return '<tr><td style="font-weight:500;">'+u.nombre+'</td><td style="font-size:11px;color:var(--gris);">'+u.email+'</td>'
+          +'<td><select class="rol-select" onchange="cambiarRol(\''+u.email+'\',this.value)">'
+          +['Cliente','Vendedor','Administrador'].map(function(r){return '<option value="'+r+'"'+(r===rol?' selected':'')+'>'+r+'</option>';}).join('')
+          +'</select></td></tr>';
+      }).join(''):'<tr><td colspan="3" style="text-align:center;padding:40px;color:#bbbbbb;">No hay clientes registrados aún.</td></tr>')
+      +'</tbody>';
+  }
+  function cambiarRol(email,rol){
+    var users=getUsuarios();var i=users.findIndex(function(x){return x.email===email;});if(i<0)return;
+    users[i].rol=rol;saveUsuarios(users);toast('Rol actualizado a '+rol);
+  }
+
+  /* ===== SEGURIDAD DE CUENTAS ===== */
+  function renderSeguridad(){
+    var users=getUsuarios();
+    var sesion=getSesionCliente();
+    document.getElementById('segValidados').textContent=users.length+' clientes registrados. La validación de correo se realiza automáticamente al crear la cuenta (sistema de demostración).';
+    document.getElementById('listaSeguridad').innerHTML=
+      '<div class="table-card"><div class="table-header"><h3>Sesiones y contraseñas</h3></div>'
+      +'<div style="overflow-x:auto;"><table class="tbl"><thead><tr><th>Nombre</th><th>Correo</th><th>Sesión activa</th><th>Acciones</th></tr></thead><tbody>'
+      +(users.length?users.map(function(u){
+        var activa=sesion&&sesion.email===u.email;
+        return '<tr><td style="font-weight:500;">'+u.nombre+'</td><td style="font-size:11px;color:var(--gris);">'+u.email+'</td>'
+          +'<td>'+(activa?'<span style="color:var(--verde);font-size:10px;"><i class="fa fa-circle"></i> Activa</span>':'<span style="color:#999999;font-size:10px;">—</span>')+'</td>'
+          +'<td><button class="action-btn" onclick="restablecerPass(\''+u.email+'\')"><i class="fa fa-key"></i> Restablecer contraseña</button></td></tr>';
+      }).join(''):'<tr><td colspan="4" style="text-align:center;padding:40px;color:#bbbbbb;">No hay clientes registrados aún.</td></tr>')
+      +'</tbody></table></div></div>';
+  }
+  function getSesionCliente(){try{return JSON.parse(localStorage.getItem('modazz_sesion')||'null');}catch(e){return null;}}
+  function restablecerPass(email){
+    var users=getUsuarios();var i=users.findIndex(function(x){return x.email===email;});if(i<0)return;
+    var temporal='modazz'+Math.floor(1000+Math.random()*9000);
+    users[i].pass=btoa(temporal);saveUsuarios(users);
+    alert('Contraseña temporal para '+email+': '+temporal+'\n\nComunícasela al cliente para que la cambie al iniciar sesión.');
+    toast('Contraseña restablecida');
+  }
+
+  /* ===== REPORTES ===== */
+  function renderPagos(){
+    var pedidos=getPedidos();
+
+    var pagosData=pedidos.reduce(function(a,p){a[p.pago]=(a[p.pago]||0)+1;return a;},{});
+    if(!Object.keys(pagosData).length)pagosData={PSE:0,Nequi:0,Daviplata:0,Tarjeta:0};
+    if(chartPagosInst)chartPagosInst.destroy();
+    chartPagosInst=new Chart(document.getElementById('chartPagos').getContext('2d'),{type:'pie',data:{labels:Object.keys(pagosData),datasets:[{data:Object.values(pagosData),backgroundColor:['#c9a84c','rgba(233,30,140,0.6)','rgba(233,30,140,0.35)','rgba(233,30,140,0.15)'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'rgba(0,0,0,0.5)',font:{size:10}}}}}});
+
+    document.getElementById('tablaPagos').innerHTML=
+      '<thead><tr><th>Pedido</th><th>Cliente</th><th>Método</th><th>Monto</th><th>Estado</th></tr></thead><tbody>'
+      +(pedidos.length?pedidos.slice().reverse().map(function(p){
+        return '<tr><td>#'+p.id+'</td><td>'+p.cliente+'</td><td>'+p.pago+'</td><td>'+fmtCOP(p.total)+'</td><td>'+badgeEstado(p.estado)+'</td></tr>';
+      }).join(''):'<tr><td colspan="5" style="text-align:center;padding:40px;color:#bbbbbb;">Aún no hay transacciones registradas.</td></tr>')
+      +'</tbody>';
+  }
+
+  function exportarReporte(){
+    var pedidos=getPedidos();
+    var rows=[['Pedido','Cliente','Método','Monto','Estado']].concat(pedidos.map(function(p){return[p.id,p.cliente,p.pago,p.total,p.estado];}));
+    var csv=rows.map(function(r){return r.join(',');}).join('\n');
+    var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='pagos_modazz.csv';a.click();
+    toast('Reporte exportado');
+  }
+
+  /* ===== TALLAJE PERSONALIZADO ===== */
+  function renderTallaje(){
+    var data=[];
+    try{data=JSON.parse(localStorage.getItem('modazz_medidas')||'[]');}catch(e){data=[];}
+    document.getElementById('tablaTallaje').innerHTML=
+      '<thead><tr><th>Usuario</th><th>Tipo</th><th>Unidad</th><th>Última actualización</th></tr></thead><tbody>'
+      +(data.length?data.map(function(m){
+        return '<tr><td>'+(m.usuario==='guest'?'Sin sesión':m.usuario)+'</td><td style="text-transform:capitalize;">'+m.tipo+'</td><td>'+m.unidad+'</td><td>'+m.fecha+'</td></tr>';
+      }).join(''):'<tr><td colspan="4" style="text-align:center;padding:40px;color:#bbbbbb;">Aún no hay perfiles de tallaje registrados.</td></tr>')
+      +'</tbody>';
+  }
+
+  /* ===== LOGIN ENTER ===== */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.getElementById('adminUser').addEventListener('keydown',function(e){if(e.key==='Enter')loginAdmin();});
+  });
+  </script>
+  <script src="/MODAZZ/js/admin-panel.js"></script>
+</body>
+</html>

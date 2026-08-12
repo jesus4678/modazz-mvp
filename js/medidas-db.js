@@ -1,0 +1,11 @@
+/* Medidas persistidas en MySQL. */
+(function () {
+  var api='/MODAZZ/api/';
+  function request(path,options){return fetch(api+path,Object.assign({credentials:'include',headers:{'Content-Type':'application/json'}},options||{})).then(function(r){return r.json().then(function(d){if(!r.ok||d.ok===false)throw new Error(d.error||'Inicia sesión para guardar medidas.');return d;});});}
+  var perfiles=[];
+  window.guardarMedidas=function(tipo){var campos={}, form=document.querySelectorAll('#tab-'+tipo+' .medida-input');form.forEach(function(el){if(el.id)campos[el.id]=el.value;});request('medidas.php',{method:'POST',body:JSON.stringify({tipo:tipo,unidad:unidad,campos:campos,talla_calculada:document.getElementById('talla-calc-'+tipo).textContent||null})}).then(function(){calcularTalla(tipo,campos);mostrarToast('Medidas guardadas en la base de datos.');renderHistorial();}).catch(function(e){mostrarToast(e.message);});};
+  window.renderHistorial=function(){request('medidas.php').then(function(d){perfiles=d.medidas||[];var alertNode=document.getElementById('alertSesion');if(alertNode)alertNode.style.display='none';var list=document.getElementById('historialLista');list.innerHTML=perfiles.length?perfiles.map(function(m,i){return '<div class="hist-card"><div><h5>'+m.tipo+'</h5><p>Guardado: '+m.fecha+' · '+m.unidad+'</p></div><button class="btn-cargar" onclick="cargarMedidas('+i+')">Cargar</button><button class="btn-eliminar" onclick="eliminarMedidas('+i+')"><i class="fa fa-trash"></i></button></div>';}).join(''):'<p>No hay medidas guardadas.</p>';}).catch(function(){document.getElementById('historialLista').innerHTML='<p>Inicia sesión para consultar tus medidas.</p>';});};
+  window.cargarMedidas=function(i){var m=perfiles[i];if(!m)return;Object.keys(m.campos||{}).forEach(function(id){var el=document.getElementById(id);if(el)el.value=m.campos[id];});mostrarToast('Medidas cargadas.');};
+  window.eliminarMedidas=function(i){var m=perfiles[i];if(!m)return;request('medidas.php?id='+m.id,{method:'DELETE'}).then(function(){renderHistorial();mostrarToast('Medidas eliminadas.');}).catch(function(e){mostrarToast(e.message);});};
+  document.addEventListener('DOMContentLoaded',function(){if(document.getElementById('historialLista'))renderHistorial();});
+}());

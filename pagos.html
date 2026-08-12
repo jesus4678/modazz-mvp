@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pagos — MODAZZ</title>
+  <meta name="description" content="Métodos de pago disponibles e historial de pagos en MODAZZ.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--rosa:#e91e8c;--rosa-claro:#f06292;--negro:#1a1a1a;--gris-texto:#666666;--font-display:'Cormorant Garamond',Georgia,serif;--font-body:'Montserrat',sans-serif;--tr:0.3s ease}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:var(--font-body);background:#ffffff;color:#1a1a1a;font-size:14px;line-height:1.7;overflow-x:hidden}
+    a{text-decoration:none;color:inherit;transition:var(--tr)}
+    ul{list-style:none;padding:0;margin:0}
+
+    .loader_bg{position:fixed;inset:0;background:#ffffff;z-index:99999;display:flex;align-items:center;justify-content:center;transition:opacity .5s}
+    .loader_bg.hide{opacity:0;pointer-events:none}
+    .loader{width:48px;height:48px;border:3px solid rgba(233,30,140,.2);border-top-color:var(--rosa);border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    header{position:fixed;top:0;left:0;right:0;z-index:9000;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);transition:background .4s,box-shadow .4s}
+    header.scrolled{background:#ffffff;box-shadow:0 2px 12px rgba(0,0,0,0.12)}
+    header.scrolled .logo-text{color:#1a1a1a!important;text-shadow:none}
+    header.scrolled .navbar-light .navbar-nav .nav-link{color:#1a1a1a!important;text-shadow:none}
+    .header{padding:18px 0}
+    .logo-text{font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing:4px;color:#ffffff;text-shadow:0 1px 6px rgba(0,0,0,0.5)}
+    .logo-text span{color:var(--rosa)}
+    .navbar-light .navbar-nav .nav-link{font-size:11px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#ffffff!important;padding:8px 14px!important;text-shadow:0 1px 4px rgba(0,0,0,0.5);transition:color var(--tr)}
+    .navbar-light .navbar-nav .nav-link:hover,.navbar-light .navbar-nav .nav-item.active .nav-link{color:var(--rosa)!important}
+
+    .page_hero{padding:160px 0 70px;text-align:center;background:linear-gradient(180deg,#f0f0f0 0%,#ffffff 100%)}
+    .page_hero h1{font-family:var(--font-display);font-size:52px;font-weight:700;color:#1a1a1a}
+    .page_hero h1 span{color:var(--rosa)}
+    .breadcrumb{background:transparent;justify-content:center;padding:12px 0 0;margin:0}
+    .breadcrumb-item,.breadcrumb-item a{color:var(--gris-texto);font-size:11px;letter-spacing:1px}
+    .breadcrumb-item.active{color:var(--rosa)}
+    .gold-line{display:block;width:40px;height:2px;background:var(--rosa);margin:0 auto 16px}
+
+    .pagos_section{padding:70px 0 40px}
+    .titlepage{text-align:center;margin-bottom:44px}
+    .titlepage h2{font-family:var(--font-display);font-size:34px;color:#1a1a1a}
+    .metodo_card{border:1px solid #eeeeee;padding:32px 20px;text-align:center;height:100%;transition:box-shadow var(--tr),transform var(--tr)}
+    .metodo_card:hover{box-shadow:0 10px 28px rgba(233,30,140,.1);transform:translateY(-4px)}
+    .metodo_card i{font-size:34px;color:var(--rosa);margin-bottom:14px;display:block}
+    .metodo_card h5{font-family:var(--font-display);font-size:20px;margin-bottom:6px}
+    .metodo_card p{font-size:12px;color:var(--gris-texto)}
+
+    .historial_section{padding:60px 0 100px}
+    .tabla_pagos{width:100%;border-collapse:collapse;font-size:12px}
+    .tabla_pagos th{text-align:left;padding:12px 14px;background:#faf5f8;color:#1a1a1a;font-size:10px;letter-spacing:1px;text-transform:uppercase;border-bottom:2px solid #f0d9e8}
+    .tabla_pagos td{padding:14px;border-bottom:1px solid #f0f0f0}
+    .badge-estado{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:5px 12px;border-radius:2px;white-space:nowrap}
+    .badge-Pendiente{background:#fff3cd;color:#8a6d1d}
+    .badge-En-proceso{background:#d6e9ff;color:#1a5aa8}
+    .badge-Enviado{background:#e0d6ff;color:#5b3ba8}
+    .badge-Entregado{background:#d4f5dd;color:#1c7a3c}
+    .badge-Cancelado{background:#fde0e0;color:#a81c1c}
+    .vacio{text-align:center;padding:40px 0;color:#bbbbbb}
+    .read_more{display:inline-block;font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:13px 30px;border:1px solid var(--rosa);color:var(--rosa);background:transparent;transition:all var(--tr);cursor:pointer}
+    .read_more:hover{background:var(--rosa);color:#ffffff}
+    .aviso_sesion{max-width:640px;margin:0 auto 40px;text-align:center;background:#fdf0f7;border:1px solid #f5c6e0;padding:24px 30px}
+    .aviso_sesion p{font-size:13px;color:#555;margin-bottom:12px}
+
+    footer{background:#ffffff}
+    .footer{padding:60px 0 0}
+    .location_icon{display:flex;justify-content:center;gap:60px;margin-bottom:40px}
+    .location_icon li{text-align:center;font-size:11px;letter-spacing:1px;color:var(--gris-texto)}
+    .location_icon li a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid rgba(233,30,140,.2);color:var(--rosa);font-size:16px;margin:0 auto 10px;transition:all var(--tr)}
+    .location_icon li a:hover{background:var(--rosa);color:#ffffff;border-color:var(--rosa)}
+    .copyright{border-top:1px solid #eeeeee;padding:20px 0;text-align:center}
+    .copyright p{font-size:11px;letter-spacing:1px;color:#bbbbbb;margin:0}
+
+    @media(max-width:767px){.page_hero h1{font-size:36px}.location_icon{gap:30px;flex-wrap:wrap}.metodo_card{margin-bottom:20px}}
+  </style>
+</head>
+<body>
+  <div class="loader_bg" id="loaderBg"><div class="loader"></div></div>
+
+  <header id="mainHeader">
+    <div class="header">
+      <div class="container-fluid px-4">
+        <div class="row align-items-center">
+          <div class="col-xl-3 col-lg-3 col-md-3 col-sm-4 col-6">
+            <a href="index.html" class="logo-text">MOD<span>AZZ</span></a>
+          </div>
+          <div class="col-xl-9 col-lg-9 col-md-9 col-sm-8 col-6">
+            <nav class="navigation navbar navbar-expand-md navbar-dark justify-content-end">
+              <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navMain" aria-label="Menú">
+                <span class="navbar-toggler-icon"></span>
+              </button>
+              <div class="collapse navbar-collapse" id="navMain">
+                <ul class="navbar-nav ml-auto align-items-center">
+                  <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+                  <li class="nav-item"><a class="nav-link" href="ropa.html">Catálogo de Productos</a></li>
+                  <li class="nav-item"><a class="nav-link" href="tienda.html">Carrito de Compras</a></li>
+                  <li class="nav-item"><a class="nav-link" href="pedidos.html">Pedidos</a></li>
+                  <li class="nav-item active"><a class="nav-link" href="pagos.html">Pagos</a></li>
+                  <li class="nav-item ml-1">
+                    <a class="nav-link" href="index.html" style="border:1px solid var(--rosa);padding:6px 14px !important;font-size:10px !important;color:var(--rosa) !important;letter-spacing:2px;">
+                      <i class="fa fa-user"></i> Registro/Login
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page_hero">
+    <h1><span>Pa</span>gos</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="index.html">Inicio</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Pagos</li>
+      </ol>
+    </nav>
+  </div>
+
+  <section class="pagos_section">
+    <div class="container">
+      <div class="titlepage">
+        <span class="gold-line"></span>
+        <h2>Métodos de pago disponibles</h2>
+      </div>
+      <div class="row justify-content-center">
+        <div class="col-md-3 col-6 mb-4">
+          <div class="metodo_card"><i class="fa fa-cc-visa"></i><h5>Tarjeta</h5><p>Débito o crédito</p></div>
+        </div>
+        <div class="col-md-3 col-6 mb-4">
+          <div class="metodo_card"><i class="fa fa-university"></i><h5>PSE</h5><p>Pago desde tu banco</p></div>
+        </div>
+        <div class="col-md-3 col-6 mb-4">
+          <div class="metodo_card"><i class="fa fa-mobile"></i><h5>Nequi</h5><p>Billetera digital</p></div>
+        </div>
+        <div class="col-md-3 col-6 mb-4">
+          <div class="metodo_card"><i class="fa fa-credit-card"></i><h5>Daviplata</h5><p>Billetera digital</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="historial_section">
+    <div class="container">
+      <div class="titlepage">
+        <span class="gold-line"></span>
+        <h2>Historial de pagos</h2>
+      </div>
+      <div id="avisoSesion" class="aviso_sesion" style="display:none;">
+        <p><i class="fa fa-info-circle" style="color:var(--rosa);margin-right:6px;"></i>Inicia sesión para ver tu historial de pagos.</p>
+        <a href="index.html" class="read_more">Iniciar sesión</a>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="tabla_pagos" id="tablaHistorial"></table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-8 offset-md-2">
+            <ul class="location_icon">
+              <li><a href="#"><i class="fa fa-map-marker"></i></a><br>Cali, Valle del Cauca, Colombia</li>
+              <li><a href="https://wa.me/573219720497" target="_blank"><i class="fa fa-whatsapp"></i></a><br>+57 321 972 0497</li>
+              <li><a href="mailto:hola@modazz.co"><i class="fa fa-envelope"></i></a><br>hola@modazz.co</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="copyright"><div class="container"><p>© 2026 MODAZZ. Todos los derechos reservados.</p></div></div>
+    </div>
+  </footer>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function getSesion(){try{return JSON.parse(localStorage.getItem('modazz_sesion')||'null');}catch(e){return null;}}
+    function esAdmin(){ var s=getSesion(); return !!(s&&s.rol==='Administrador'); }
+    function getPedidos(){try{return JSON.parse(localStorage.getItem('modazz_pedidos')||'[]');}catch(e){return[];}}
+    function fmtCOP(n){return'$'+Math.round(n).toLocaleString('es-CO');}
+
+    function renderHistorial(){
+      var sesion=getSesion();
+      var todos=getPedidos();
+      var tabla=document.getElementById('tablaHistorial');
+      var aviso=document.getElementById('avisoSesion');
+      var admin=esAdmin();
+      var propios;
+      if(admin){
+        aviso.style.display='none';
+        propios=todos;
+      } else if(sesion){
+        aviso.style.display='none';
+        propios=todos.filter(function(p){return p.email===sesion.email;});
+      } else {
+        aviso.style.display='block';
+        propios=[];
+      }
+      if(!propios.length){
+        tabla.innerHTML='';
+        tabla.parentElement.insertAdjacentHTML('beforeend','');
+        document.getElementById('tablaHistorial').outerHTML='<div class="vacio"><i class="fa fa-credit-card" style="font-size:32px;color:#e5e5e5;display:block;margin-bottom:10px;"></i>'+(admin?'Aún no hay pagos registrados en el sistema.':'Aún no tienes pagos registrados.')+'</div>';
+        return;
+      }
+      var encabezadoCliente=admin?'<th>Cliente</th>':'';
+      var filas=propios.slice().reverse().map(function(p){
+        var estadoClase=p.estado.replace(' ','-');
+        var celdaCliente=admin?'<td>'+p.email+'</td>':'';
+        return '<tr>'
+          +'<td>#'+p.id+'</td>'
+          +'<td>'+p.fecha+'</td>'
+          +celdaCliente
+          +'<td>'+p.pago+'</td>'
+          +'<td>'+fmtCOP(p.total)+'</td>'
+          +'<td><span class="badge-estado badge-'+estadoClase+'">'+p.estado+'</span></td>'
+          +'</tr>';
+      }).join('');
+      tabla.innerHTML='<thead><tr><th>Pedido</th><th>Fecha</th>'+encabezadoCliente+'<th>Método</th><th>Monto</th><th>Estado</th></tr></thead><tbody>'+filas+'</tbody>';
+    }
+
+    window.addEventListener('load',function(){var l=document.getElementById('loaderBg');l.classList.add('hide');setTimeout(function(){l.style.display='none';},600);});
+    window.addEventListener('scroll',function(){document.getElementById('mainHeader').classList.toggle('scrolled',window.scrollY>60);});
+    document.addEventListener('DOMContentLoaded',renderHistorial);
+  </script>
+  <script src="/MODAZZ/js/historial-db.js"></script>
+</body>
+</html>
