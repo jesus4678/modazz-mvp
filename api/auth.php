@@ -8,7 +8,7 @@ header('Access-Control-Allow-Headers: Content-Type');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { exit; }
 
-require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/../config/database.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   http_response_code(405);
@@ -34,7 +34,7 @@ if (!$usuario || !password_verify($body['password'], $usuario['password_hash']))
   exit;
 }
 
-if ($usuario['estado'] === 'Bloqueado') {
+if (($usuario['estado'] ?? 'Activo') === 'Bloqueado') {
   http_response_code(403);
   echo json_encode(['error' => 'Esta cuenta está bloqueada. Contacta al administrador.']);
   exit;

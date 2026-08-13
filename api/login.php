@@ -28,12 +28,16 @@ if (!es_email_valido($email)) {
 
 // Buscar usuario
 try {
-    $stmt = $pdo->prepare('SELECT id, nombre, email, telefono, password_hash, rol FROM usuarios WHERE email = ?');
+    $pdo->exec("ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS estado VARCHAR(20) NOT NULL DEFAULT 'Activo'");
+    $stmt = $pdo->prepare('SELECT id, nombre, email, telefono, password_hash, rol, estado FROM usuarios WHERE email = ?');
     $stmt->execute([$email]);
     $usuario = $stmt->fetch();
     
     if (!$usuario || !password_verify($clave, $usuario['password_hash'])) {
         error_json('Email o contraseña incorrectos', 401);
+    }
+    if (($usuario['estado'] ?? 'Activo') === 'Bloqueado') {
+        error_json('Esta cuenta está bloqueada. Contacta al administrador.', 403);
     }
     
     // Crear sesión

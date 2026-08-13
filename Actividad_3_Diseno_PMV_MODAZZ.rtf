@@ -109,6 +109,16 @@ MODAZZ responde a esta necesidad mediante una plataforma web conectada a la base
 - El administrador puede gestionar la informacion desde el panel.\par
 - El codigo se encuentra versionado en GitHub.\par
 
-\pard\cf1\f1\fs30\b 12. Conclusiones\par
+\pard\cf1\f1\fs30\b 12. Experiencia al codificar cada modulo\par
+\pard\cf0\f0\fs22\b0\b Autenticacion:\b0 La experiencia fue importante para comprender el manejo de sesiones PHP, la validacion de credenciales y el almacenamiento seguro de contrasenas. El principal reto fue mantener la sesion activa entre las diferentes paginas.\par
+\b Catalogo de productos:\b0 Este modulo permitio trabajar con consultas a MySQL y mostrar la informacion dinamicamente. El reto principal fue relacionar cada producto con sus tallas y disponibilidad de inventario.\par
+\b Carrito y pedidos:\b0 Fue uno de los modulos mas completos, porque requirio calcular subtotal, envio, descuentos y total, y guardar el pedido junto con sus detalles.\par
+\b Cuenta de usuario:\b0 Este modulo permitio conectar la informacion personal con el usuario autenticado y actualizar sus datos sin crear registros duplicados.\par
+\b Medidas personalizadas:\b0 Permitio aplicar logica de negocio, calcular tallas sugeridas y guardar diferentes perfiles de medidas por usuario.\par
+\b Panel administrativo:\b0 Permitio trabajar con operaciones CRUD, filtros, estadisticas e inventario. El reto fue coordinar varias APIs y restringir los cambios al administrador.\par
+\b Cupones:\b0 La experiencia permitio implementar validaciones de codigos, fechas de vencimiento, limites de uso y tipos de descuento desde el servidor.\par
+\b Base de datos:\b0 Permitio comprender las relaciones entre usuarios, productos, tallas, pedidos y medidas. La conexion mediante PDO facilito el uso de consultas preparadas y mejoro la seguridad.\par
+En general, la experiencia de codificacion fue progresiva: primero se construyeron las interfaces y despues se conectaron con PHP y MySQL. Los principales aprendizajes fueron la organizacion por modulos, la validacion de datos, el manejo de sesiones y las pruebas de cada flujo completo.\par
+\pard\cf1\f1\fs30\b 13. Conclusiones\par
 \pard\cf0\f0\fs22\b0 El PMV de MODAZZ integra las funciones esenciales para validar una tienda virtual de moda. La conexion con MySQL permite conservar la informacion de usuarios, productos, pedidos, inventario y medidas. El repositorio Git facilita la revision del codigo, el seguimiento de cambios y la presentacion del proyecto.\par
 }

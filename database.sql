@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS usuarios (
     telefono VARCHAR(20),
     password_hash VARCHAR(255) NOT NULL,
     rol VARCHAR(20) DEFAULT 'Cliente' COMMENT 'Cliente, Vendedor, Administrador',
+    estado VARCHAR(20) DEFAULT 'Activo',
+    email_verificado TINYINT(1) DEFAULT 1,
     fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_email (email),
     INDEX idx_rol (rol)
