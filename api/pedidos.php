@@ -67,6 +67,21 @@ switch ($method) {
         if (!in_array($metodo, ['Tarjeta', 'PSE', 'Nequi', 'Daviplata'])) error_json('Método de pago inválido.');
         if (!$items || !is_array($items)) error_json('El carrito está vacío.');
 
+        $pdo->exec("CREATE TABLE IF NOT EXISTS pagos (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            pedido_id VARCHAR(50) NOT NULL,
+            referencia VARCHAR(80) UNIQUE NOT NULL,
+            metodo VARCHAR(50) NOT NULL,
+            monto DECIMAL(10, 2) NOT NULL,
+            estado VARCHAR(20) NOT NULL DEFAULT 'Pendiente',
+            transaccion_id VARCHAR(100),
+            fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            actualizado TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            FOREIGN KEY (pedido_id) REFERENCES pedidos(id) ON DELETE CASCADE,
+            INDEX idx_pago_pedido (pedido_id),
+            INDEX idx_pago_estado (estado)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
         $subtotal = 0;
         foreach ($items as $it) {
             $subtotal += ($it['precio'] ?? 0) * ($it['cantidad'] ?? 1);
@@ -98,9 +113,17 @@ switch ($method) {
         foreach ($items as $it) {
             $stmtItem->execute([$numPedido, $it['id'] ?? null, $it['nombre'], $it['talla'] ?? null, $it['cantidad'] ?? 1, $it['precio']]);
         }
+        $referenciaPago = 'MODAZZ-PAY-' . strtoupper(substr(uniqid(), -8));
+        $pdo->prepare('INSERT INTO pagos (pedido_id, referencia, metodo, monto, estado) VALUES (?,?,?,?,?)')
+            ->execute([$numPedido, $referenciaPago, $metodo, $total, 'Pendiente']);
         $pdo->commit();
 
-        responder(['ok' => true, 'pedido' => pedido_con_items($pdo, $numPedido)], 201);
+        responder(['ok' => true, 'pedido' => pedido_con_items($pdo, $numPedido), 'pago' => [
+            'referencia' => $referenciaPago,
+            'metodo' => $metodo,
+            'monto' => $total,
+            'estado' => 'Pendiente'
+        ]], 201);
         break;
     }
 
