@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Actividad 3 - Diseño del PMV - MODAZZ</title>
+<style>
+body{font-family:Calibri,Arial,sans-serif;color:#222;margin:2.5cm;line-height:1.5}h1{color:#1a2b6d;text-align:center;font-size:28pt}h2{color:#1a2b6d;border-bottom:1px solid #e91e8c;padding-bottom:5px;margin-top:24px}h3{color:#e91e8c}p,li{font-size:11pt}table{border-collapse:collapse;width:100%;margin:12px 0}th{background:#1a2b6d;color:white;text-align:left}th,td{border:1px solid #aaa;padding:8px;vertical-align:top}a{color:#0563c1}.cover{text-align:center;margin-top:150px}.cover p{font-size:14pt}.pagebreak{page-break-before:always}.small{color:#666}
+</style>
+</head>
+<body>
+<div class="cover">
+<h1>ACTIVIDAD 3<br>DISEÑO DEL PMV</h1>
+<h1 style="color:#e91e8c">MODAZZ</h1>
+<p>Plataforma web de comercio electrónico de moda</p>
+<p>Proyecto desarrollado con HTML, CSS, JavaScript, PHP y MySQL</p>
+<p>Fecha: 13 de agosto de 2026</p>
+</div>
+<div class="pagebreak"></div>
+<h2>1. Descripción del proyecto</h2>
+<p>MODAZZ es una plataforma web para la venta y administración de prendas de vestir para damas, caballeros y niños. El sistema permite consultar productos, crear una cuenta, comprar, guardar medidas personalizadas y administrar la información mediante un panel administrativo.</p>
+<p>El Producto Mínimo Viable (PMV) valida el proceso esencial de una tienda virtual: el usuario se registra, consulta el catálogo, agrega productos al carrito, confirma un pedido y consulta sus pedidos y medidas. El administrador controla productos, inventario, pedidos, cupones y usuarios.</p>
+<h2>2. Problema y necesidad</h2>
+<p>Los clientes necesitan una forma sencilla de conocer las prendas disponibles, seleccionar tallas, realizar pedidos y consultar su información. El administrador necesita centralizar productos, inventario y pedidos en una base de datos para evitar información duplicada o perdida.</p>
+<p>MODAZZ responde a esta necesidad mediante una plataforma conectada a MySQL, usando la base de datos <b>modazz_db</b>, sesiones PHP y APIs para las operaciones principales.</p>
+<h2>3. Objetivo del PMV</h2>
+<p>Diseñar y desarrollar una primera versión funcional de MODAZZ que permita probar el flujo completo de registro, catálogo, compra y administración de una tienda de moda.</p>
+<h3>Objetivos específicos</h3>
+<ul><li>Permitir el registro e inicio de sesión de usuarios.</li><li>Mostrar productos almacenados en MySQL.</li><li>Crear pedidos y guardarlos en la base de datos.</li><li>Gestionar inventario por talla.</li><li>Guardar medidas personalizadas asociadas al usuario.</li><li>Proporcionar un panel administrativo.</li></ul>
+<h2>4. Usuarios del sistema</h2>
+<p><b>Cliente:</b> consulta productos, crea su cuenta, realiza pedidos, consulta historial y guarda sus medidas.</p>
+<p><b>Administrador:</b> administra productos, inventario, pedidos, cupones y usuarios desde el panel administrativo.</p>
+<h2>5. Módulos y funcionalidades del PMV</h2>
+<table><tr><th>Módulo</th><th>Funcionalidad principal</th><th>Archivo principal</th></tr>
+<tr><td>Autenticación</td><td>Registro, inicio y cierre de sesión con PHP y sesiones.</td><td>index.html / api/login.php / api/registro.php</td></tr>
+<tr><td>Catálogo</td><td>Consulta productos, categorías, precios y tallas desde MySQL.</td><td>tienda.html / api/productos.php</td></tr>
+<tr><td>Carrito y pedidos</td><td>Agrega productos, aplica cupones y registra pedidos.</td><td>tienda.html / api/pedidos.php</td></tr>
+<tr><td>Cuenta de usuario</td><td>Consulta y actualiza nombre, teléfono y pedidos.</td><td>cuenta.html / api/usuario.php</td></tr>
+<tr><td>Medidas</td><td>Guarda perfiles de medidas por tipo y talla calculada.</td><td>medidas.html / api/medidas.php</td></tr>
+<tr><td>Administración</td><td>Dashboard, usuarios, productos, inventario, pedidos y pagos.</td><td>admin.html / js/admin-panel.js</td></tr>
+<tr><td>Cupones</td><td>Crea, valida, activa y elimina códigos de descuento.</td><td>api/cupones.php</td></tr>
+<tr><td>Base de datos</td><td>Almacena usuarios, productos, tallas, pedidos, medidas y cupones.</td><td>database.sql / config/database.php</td></tr></table>
+<h2>6. Flujo principal del usuario</h2>
+<ol><li>Crear una cuenta desde el formulario de registro.</li><li>Iniciar sesión y consultar el catálogo.</li><li>Seleccionar una prenda y una talla.</li><li>Agregar el producto al carrito.</li><li>Ingresar datos de entrega y método de pago.</li><li>Validar cupón y calcular el total.</li><li>Guardar el pedido en las tablas <b>pedidos</b> y <b>pedido_items</b>.</li><li>Consultar el estado del pedido desde la cuenta.</li></ol>
+<h2>7. Flujo principal del administrador</h2>
+<ol><li>Iniciar sesión desde <b>admin.html</b>.</li><li>Visualizar indicadores de ventas, pedidos, clientes y productos.</li><li>Crear, editar o eliminar productos.</li><li>Actualizar inventario por talla.</li><li>Cambiar estados: Pendiente, En proceso, Enviado, Entregado o Cancelado.</li><li>Administrar cupones y usuarios.</li></ol>
+<h2>8. Arquitectura tecnológica</h2>
+<p><b>Frontend:</b> HTML5, CSS3, JavaScript, Bootstrap y Chart.js.</p><p><b>Backend:</b> PHP con APIs para autenticación, productos, pedidos, usuarios, medidas y cupones.</p><p><b>Base de datos:</b> MySQL mediante PDO, base de datos <b>modazz_db</b>.</p><p><b>Entorno:</b> XAMPP con Apache y MySQL.</p><p><b>Control de versiones:</b> Git y GitHub.</p>
+<h2>9. Base de datos principal</h2>
+<ul><li><b>usuarios:</b> cuentas, datos personales y roles.</li><li><b>productos:</b> catálogo, precio, categoría e imagen.</li><li><b>producto_tallas:</b> tallas y stock disponible.</li><li><b>pedidos:</b> información general de cada compra.</li><li><b>pedido_items:</b> productos incluidos en cada pedido.</li><li><b>cupones:</b> códigos y descuentos.</li><li><b>medidas:</b> medidas personalizadas asociadas al usuario.</li></ul>
+<h2>10. Repositorio Git</h2>
+<p>El código fuente se encuentra en:</p><p><a href="https://github.com/jesus4678/modazz-mvp">https://github.com/jesus4678/modazz-mvp</a></p>
+<p><b>Clonar:</b> git clone https://github.com/jesus4678/modazz-mvp.git</p>
+<h3>Ejecución local</h3><ol><li>Copiar la carpeta en C:\xampp\htdocs.</li><li>Iniciar Apache y MySQL desde XAMPP.</li><li>Importar <b>database.sql</b> en phpMyAdmin.</li><li>Abrir http://localhost/MODAZZ/index.html.</li></ol>
+<h2>11. Criterios de validación</h2>
+<ul><li>El usuario puede registrarse e iniciar sesión.</li><li>Los productos se cargan desde la base de datos.</li><li>El pedido se almacena correctamente en MySQL.</li><li>El inventario se consulta y modifica por talla.</li><li>Las medidas quedan relacionadas con el usuario autenticado.</li><li>El administrador gestiona la información desde el panel.</li><li>El código está versionado en GitHub.</li></ul>
+<h2>12. Conclusiones</h2>
+<p>El PMV de MODAZZ integra las funciones esenciales para validar una tienda virtual de moda. La conexión con MySQL conserva la información de usuarios, productos, pedidos, inventario y medidas. GitHub facilita la revisión del código, el seguimiento de cambios y la presentación del proyecto.</p>
+</body></html>
