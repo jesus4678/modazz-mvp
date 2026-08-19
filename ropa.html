@@ -209,6 +209,24 @@
     .btn-cart:hover, .btn-cart.added { background: var(--negro); color: #fff; }
     .btn-cart.added { background: var(--rosa); border-color: var(--rosa); }
 
+    .catalog-tools { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:34px; padding:18px 0; border-top:1px solid #eee; border-bottom:1px solid #eee; }
+    .catalog-filters { display:flex; gap:8px; flex-wrap:wrap; }
+    .catalog-filter { border:1px solid #ddd; background:#fff; color:#666; padding:9px 14px; font-size:10px; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; }
+    .catalog-filter.active, .catalog-filter:hover { border-color:var(--rosa); color:var(--rosa); background:#fdf0f7; }
+    .catalog-search { border:0; border-bottom:1px solid #ddd; padding:9px 4px; min-width:220px; font:11px var(--font-body); outline:none; }
+    .catalog-search:focus { border-bottom-color:var(--rosa); }
+    .detail-overlay { position:fixed; inset:0; z-index:21000; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.55); }
+    .detail-modal { width:100%; max-width:760px; max-height:90vh; overflow:auto; background:#fff; display:grid; grid-template-columns:1fr 1fr; position:relative; }
+    .detail-modal figure { height:100%; min-height:360px; background:#f5f5f5; margin:0; }
+    .detail-modal figure img { width:100%; height:100%; object-fit:cover; }
+    .detail-body { padding:36px; }
+    .detail-body h3 { font-family:var(--font-display); font-size:34px; margin:0 0 10px; }
+    .detail-price { color:var(--rosa); font:600 28px var(--font-display); margin-bottom:18px; }
+    .detail-description { color:#666; font-size:12px; line-height:1.8; margin-bottom:20px; }
+    .detail-stock { color:#2d8a4a; font-size:11px; letter-spacing:1px; margin:14px 0; }
+    .detail-close { position:absolute; top:12px; right:16px; border:0; background:transparent; font-size:28px; cursor:pointer; color:#555; }
+    @media(max-width:767px){.detail-modal{grid-template-columns:1fr}.detail-modal figure{min-height:240px;height:240px}.detail-body{padding:24px}.catalog-search{width:100%;min-width:0}}
+
     /* ===== CARRITO LATERAL (DRAWER) ===== */
     .cart-overlay {
       position: fixed;
@@ -336,6 +354,33 @@
     .cart-subtotal span:first-child { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #888; }
     .cart-subtotal .total-price { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: #1a1a1a; }
 
+    .pay-method {
+      margin-bottom: 12px;
+    }
+    .pay-method label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .pay-method select {
+      width: 100%;
+      border: 1px solid #ddd;
+      background: #fff;
+      color: #1a1a1a;
+      font-family: var(--font-body);
+      font-size: 12px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color var(--tr);
+    }
+    .pay-method select:focus {
+      border-color: var(--rosa);
+    }
+
     .btn-checkout {
       width: 100%;
       padding: 16px;
@@ -411,31 +456,6 @@
 <body>
   <div class="loader_bg" id="loaderBg"><div class="loader"></div></div>
 
-  <!-- CARRITO OVERLAY + DRAWER -->
-  <div class="cart-overlay" id="cartOverlay"></div>
-  <div class="cart-drawer" id="cartDrawer">
-    <div class="cart-header">
-      <h3>Mi Carrito</h3>
-      <button class="cart-close" id="cartClose" aria-label="Cerrar carrito">&times;</button>
-    </div>
-    <div class="cart-items" id="cartItems">
-      <div class="cart-empty" id="cartEmpty">
-        <i class="fa fa-shopping-bag"></i>
-        <p>Tu carrito está vacío</p>
-      </div>
-    </div>
-    <div class="cart-footer" id="cartFooter" style="display:none;">
-      <div class="cart-subtotal">
-        <span>Total</span>
-        <span class="total-price" id="cartTotal">$0</span>
-      </div>
-      <button class="btn-checkout" onclick="checkout()">
-        <i class="fa fa-whatsapp"></i>&nbsp; Pedir por WhatsApp
-      </button>
-      <button class="btn-clear" onclick="clearCart()">Vaciar carrito</button>
-    </div>
-  </div>
-
   <!-- TOAST -->
   <div class="toast-notif" id="toastNotif"></div>
 
@@ -457,14 +477,13 @@
                 <ul class="navbar-nav ml-auto align-items-center">
                   <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
                   <li class="nav-item active"><a class="nav-link" href="ropa.html">Catálogo de Productos</a></li>
-                  <li class="nav-item"><a class="nav-link" href="tienda.html">Carrito de Compras</a></li>
                   <li class="nav-item"><a class="nav-link" href="pedidos.html">Pedidos</a></li>
                   <li class="nav-item"><a class="nav-link" href="pagos.html">Pagos</a></li>
                   <li class="nav-item">
-                    <button class="cart-nav-btn" id="cartNavBtn" onclick="openCart()" aria-label="Ver carrito">
+                    <a class="cart-nav-btn" href="tienda.html" aria-label="Ver carrito" title="Ver carrito">
                       <i class="fa fa-shopping-bag"></i>
                       <span class="cart-badge" id="cartBadge">0</span>
-                    </button>
+                    </a>
                   </li>
                   <li class="nav-item ml-1">
                     <a class="nav-link" href="index.html" style="border:1px solid var(--rosa);padding:6px 14px !important;font-size:10px !important;color:var(--rosa) !important;letter-spacing:2px;">
@@ -516,193 +535,44 @@
           </div>
         </div>
       </div>
-      <div class="row" id="productGrid">
-
-        <!-- Conjunto niño -->
-        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">
-          <div class="glasses_box w-100" data-id="1" data-name="Conjunto niño" data-price="189000">
-            <figure><img src="images/c1.png" class="img-fluid" alt=conjunto niño" onerror="this.style.display='none';"  /></figure>
-            <div class="glasses_box_body">
-              <p class="product-name">Conjunto niño </p>
-              <p class="product-price"><span class="blu">$</span>189.000</p>
-              <p class="talla-label">Talla</p>
-              <div class="tallas">
-                <button class="talla-btn" onclick="selectTalla(this)">XS</button>
-                <button class="talla-btn" onclick="selectTalla(this)">S</button>
-                <button class="talla-btn" onclick="selectTalla(this)">M</button>
-                <button class="talla-btn" onclick="selectTalla(this)">L</button>
-                <button class="talla-btn" onclick="selectTalla(this)">XL</button>
-              </div>
-              <button class="btn-cart" onclick="addToCart(this)">
-                <i class="fa fa-shopping-bag"></i> Agregar al carrito
-              </button>
-            </div>
-          </div>
+      <div class="catalog-tools">
+        <div class="catalog-filters" aria-label="Filtros de productos">
+          <button class="catalog-filter active" data-filter="todos" onclick="filtrarCatalogo('todos', this)">Todos</button>
+          <button class="catalog-filter" data-filter="damas" onclick="filtrarCatalogo('damas', this)">Damas</button>
+          <button class="catalog-filter" data-filter="caballeros" onclick="filtrarCatalogo('caballeros', this)">Caballeros</button>
+          <button class="catalog-filter" data-filter="ninos" onclick="filtrarCatalogo('ninos', this)">Niños</button>
+          <button class="catalog-filter" data-filter="ninas" onclick="filtrarCatalogo('ninas', this)">Niñas</button>
+          <button class="catalog-filter" data-filter="destacados" onclick="filtrarCatalogo('destacados', this)">Destacados</button>
+          <button class="catalog-filter" data-filter="ofertas" onclick="filtrarCatalogo('ofertas', this)">Ofertas</button>
         </div>
-
-        <!-- Vestido Minimal -->
-        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">
-          <div class="glasses_box w-100" data-id="2" data-name="Vestido Minimal" data-price="145000">
-            <figure><img src="images/" alt="Vestido Minimal" onerror="this.style.display='none';" /></figure>
-            <div class="glasses_box_body">
-              <p class="product-name">Vestido Minimal</p>
-              <p class="product-price"><span class="blu">$</span>145.000</p>
-              <p class="talla-label">Talla</p>
-              <div class="tallas">
-                <button class="talla-btn" onclick="selectTalla(this)">XS</button>
-                <button class="talla-btn" onclick="selectTalla(this)">S</button>
-                <button class="talla-btn" onclick="selectTalla(this)">M</button>
-                <button class="talla-btn" onclick="selectTalla(this)">L</button>
-                <button class="talla-btn" onclick="selectTalla(this)">XL</button>
-              </div>
-              <button class="btn-cart" onclick="addToCart(this)">
-                <i class="fa fa-shopping-bag"></i> Agregar al carrito
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Blazer Clásico -->
-        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">
-          <div class="glasses_box w-100" data-id="3" data-name="Blazer Clásico" data-price="215000">
-            <figure><img src="images/moda2.png" alt="Blazer Clásico" onerror="this.style.display='none';" /></figure>
-            <div class="glasses_box_body">
-              <p class="product-name">Blazer Clásico</p>
-              <p class="product-price"><span class="blu">$</span>215.000</p>
-              <p class="talla-label">Talla</p>
-              <div class="tallas">
-                <button class="talla-btn" onclick="selectTalla(this)">S</button>
-                <button class="talla-btn" onclick="selectTalla(this)">M</button>
-                <button class="talla-btn" onclick="selectTalla(this)">L</button>
-                <button class="talla-btn" onclick="selectTalla(this)">XL</button>
-                <button class="talla-btn" onclick="selectTalla(this)">XXL</button>
-              </div>
-              <button class="btn-cart" onclick="addToCart(this)">
-                <i class="fa fa-shopping-bag"></i> Agregar al carrito
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Pantalón  -->
-        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">
-          <div class="glasses_box w-100" data-id="4" data-name="Pantalón Sastre" data-price="98000">
-            <figure><img src="images/p1.png" alt="Pantalón Sastre" onerror="this.style.display='none';" /></figure>
-            <div class="glasses_box_body">
-              <p class="product-name">Pantalón Sastre</p>
-              <p class="product-price"><span class="blu">$</span>98.000</p>
-              <p class="talla-label">Talla</p>
-              <div class="tallas">
-                <button class="talla-btn" onclick="selectTalla(this)">28</button>
-                <button class="talla-btn" onclick="selectTalla(this)">30</button>
-                <button class="talla-btn" onclick="selectTalla(this)">32</button>
-                <button class="talla-btn" onclick="selectTalla(this)">34</button>
-                <button class="talla-btn" onclick="selectTalla(this)">36</button>
-              </div>
-              <button class="btn-cart" onclick="addToCart(this)">
-                <i class="fa fa-shopping-bag"></i> Agregar al carrito
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Camisa Oversize -->
-        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">
-          <div class="glasses_box w-100" data-id="5" data-name="Camisa Oversize" data-price="79000">
-            <figure><img src="images/camisa_oversize.png" alt="Camisa Oversize" onerror="this.style.display='none';" /></figure>
-            <div class="glasses_box_body">
-              <p class="product-name">Camisa Oversize</p>
-              <p class="product-price"><span class="blu">$</span>79.000</p>
-              <p class="talla-label">Talla</p>
-              <div class="tallas">
-                <button class="talla-btn" onclick="selectTalla(this)">XS</button>
-                <button class="talla-btn" onclick="selectTalla(this)">S</button>
-                <button class="talla-btn" onclick="selectTalla(this)">M</button>
-                <button class="talla-btn" onclick="selectTalla(this)">L</button>
-                <button class="talla-btn" onclick="selectTalla(this)">XL</button>
-              </div>
-              <button class="btn-cart" onclick="addToCart(this)">
-                <i class="fa fa-shopping-bag"></i> Agregar al carrito
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Falda Midi -->
-        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">
-          <div class="glasses_box w-100" data-id="6" data-name="Falda Midi" data-price="115000">
-            <figure><img src="images/p2.png" alt="Falda Midi" onerror="this.style.display='none';" /></figure>
-            <div class="glasses_box_body">
-              <p class="product-name">Falda Midi</p>
-              <p class="product-price"><span class="blu">$</span>115.000</p>
-              <p class="talla-label">Talla</p>
-              <div class="tallas">
-                <button class="talla-btn" onclick="selectTalla(this)">XS</button>
-                <button class="talla-btn" onclick="selectTalla(this)">S</button>
-                <button class="talla-btn" onclick="selectTalla(this)">M</button>
-                <button class="talla-btn" onclick="selectTalla(this)">L</button>
-                <button class="talla-btn" onclick="selectTalla(this)">XL</button>
-              </div>
-              <button class="btn-cart" onclick="addToCart(this)">
-                <i class="fa fa-shopping-bag"></i> Agregar al carrito
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Trench Coat -->
-        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">
-          <div class="glasses_box w-100" data-id="7" data-name="Trench Coat" data-price="265000">
-            <figure><img src="images/p3.png" alt="Trench Coat" onerror="this.style.display='none';" /></figure>
-            <div class="glasses_box_body">
-              <p class="product-name">Trench Coat</p>
-              <p class="product-price"><span class="blu">$</span>265.000</p>
-              <p class="talla-label">Talla</p>
-              <div class="tallas">
-                <button class="talla-btn" onclick="selectTalla(this)">S</button>
-                <button class="talla-btn" onclick="selectTalla(this)">M</button>
-                <button class="talla-btn" onclick="selectTalla(this)">L</button>
-                <button class="talla-btn" onclick="selectTalla(this)">XL</button>
-                <button class="talla-btn" onclick="selectTalla(this)">XXL</button>
-              </div>
-              <button class="btn-cart" onclick="addToCart(this)">
-                <i class="fa fa-shopping-bag"></i> Agregar al carrito
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Top Estructurado -->
-        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">
-          <div class="glasses_box w-100" data-id="8" data-name="Top Estructurado" data-price="65000">
-            <figure><img src="images/p4.png" alt="Top Estructurado" onerror="this.style.display='none';" /></figure>
-            <div class="glasses_box_body">
-              <p class="product-name">Top Estructurado</p>
-              <p class="product-price"><span class="blu">$</span>65.000</p>
-              <p class="talla-label">Talla</p>
-              <div class="tallas">
-                <button class="talla-btn" onclick="selectTalla(this)">XS</button>
-                <button class="talla-btn" onclick="selectTalla(this)">S</button>
-                <button class="talla-btn" onclick="selectTalla(this)">M</button>
-                <button class="talla-btn" onclick="selectTalla(this)">L</button>
-                <button class="talla-btn" onclick="selectTalla(this)">XL</button>
-              </div>
-              <button class="btn-cart" onclick="addToCart(this)">
-                <i class="fa fa-shopping-bag"></i> Agregar al carrito
-              </button>
-            </div>
-          </div>
-        </div>
-
+        <input class="catalog-search" id="catalogSearch" type="search" placeholder="Buscar producto..." oninput="buscarCatalogo(this.value)">
       </div>
+      <div class="row" id="productGrid"></div>
 
       <div class="row">
         <div class="col-12 text-center mt-4">
-          <a class="read_more" href="tienda.html">Ir a la tienda</a>
+          <a class="read_more" href="tienda.html">Ir al carrito</a>
         </div>
       </div>
     </div>
   </section>
+
+  <div class="detail-overlay" id="detailOverlay" onclick="cerrarDetalle(event)">
+    <div class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailName">
+      <button class="detail-close" onclick="cerrarDetalle()" aria-label="Cerrar detalle">&times;</button>
+      <figure><img id="detailImage" src="" alt=""></figure>
+      <div class="detail-body">
+        <p class="talla-label" id="detailCategory"></p>
+        <h3 id="detailName"></h3>
+        <div class="detail-price" id="detailPrice"></div>
+        <p class="detail-description" id="detailDescription"></p>
+        <p class="talla-label">Tallas disponibles</p>
+        <div class="tallas" id="detailSizes"></div>
+        <p class="detail-stock" id="detailStock"></p>
+        <button class="btn-cart" id="detailAdd"><i class="fa fa-shopping-bag"></i> Agregar al carrito</button>
+      </div>
+    </div>
+  </div>
 
   <footer>
     <div class="footer">
@@ -740,172 +610,208 @@
       document.getElementById('mainHeader').classList.toggle('scrolled', window.scrollY > 60);
     });
 
-    // ===== CARRITO (estado en memoria) =====
-    var cart = [];
+    var PRODUCTOS = [
+      {id:1,nombre:'Chaqueta Urbana',precio:189000,cat:'caballeros',img:'images/z2.png',tallas:['S','M','L','XL']},
+      {id:2,nombre:'Camisa Clásica',precio:145000,cat:'damas',img:'images/z3.png',tallas:['XS','S','M','L']},
+      {id:3,nombre:'Chaqueta Premium',precio:215000,cat:'caballeros',img:'images/z4.png',tallas:['S','M','L','XL']},
+      {id:4,nombre:'Conjunto Casual',precio:98000,cat:'ninos',img:'images/c2.png',tallas:['28','30','32','34']},
+      {id:5,nombre:'Pantalón Moderno',precio:79000,cat:'damas',img:'images/p1.png',tallas:['XS','S','M','L','XL']},
+      {id:6,nombre:'Falda Midi',precio:115000,cat:'damas',img:'images/p2.png',tallas:['XS','S','M','L']},
+      {id:7,nombre:'Trench Coat',precio:265000,cat:'caballeros',img:'images/p3.png',tallas:['S','M','L','XL']},
+      {id:8,nombre:'Top Estructurado',precio:65000,cat:'damas',img:'images/p4.png',tallas:['XS','S','M','L']},
+      {id:9,nombre:'Conjunto Niño',precio:89000,cat:'ninos',img:'images/p5.png',tallas:['4','6','8','10','12']},
+      {id:10,nombre:'Buso Deportivo',precio:72000,cat:'ninos',img:'images/moda1.png',tallas:['4','6','8','10']},
+      {id:11,nombre:'Blazer',precio:55000,cat:'caballeros',img:'images/moda2.png',tallas:['4','6','8','10','12']},
+      {id:12,nombre:'Jean Claro',precio:298000,cat:'damas',img:'images/moda3.png',tallas:['S','M','L','XL']},
+      {id:13,nombre:'Vestido Elegante',precio:240000,cat:'damas',img:'images/a1.jpeg',tallas:['XS','S','M','L']},
+      {id:14,nombre:'Abrigo Corto',precio:260000,cat:'damas',img:'images/a2.jpeg',tallas:['S','M','L','XL']},
+      {id:15,nombre:'Terno Minimal',precio:310000,cat:'caballeros',img:'images/z5.png',tallas:['S','M','L','XL']},
+      {id:16,nombre:'Sudadera Sport',precio:130000,cat:'caballeros',img:'images/10.png',tallas:['S','M','L','XL']},
+      {id:17,nombre:'Set Niña',precio:95000,cat:'ninos',img:'images/11.png',tallas:['6','8','10','12']},
+      {id:18,nombre:'Monos Infantiles',precio:89000,cat:'ninos',img:'images/44.png',tallas:['4','6','8','10']},
+      {id:19,nombre:'Short Casual',precio:110000,cat:'damas',img:'images/f1.png',tallas:['XS','S','M','L']},
+      {id:20,nombre:'Camisa Formal',precio:175000,cat:'caballeros',img:'images/f2.png',tallas:['S','M','L','XL']},
+      {id:21,nombre:'Camiseta Oversize',precio:125000,cat:'caballeros',img:'images/3.png',tallas:['S','M','L','XL']},
+      {id:22,nombre:'Conjunto Niña',precio:99000,cat:'ninos',img:'images/4.png',tallas:['6','8','10','12']},
+      {id:23,nombre:'Buzo Premium',precio:170000,cat:'damas',img:'images/5.png',tallas:['XS','S','M','L']},
+      {id:24,nombre:'Pantalón Slim',precio:150000,cat:'caballeros',img:'images/6.png',tallas:['S','M','L','XL']},
+      {id:25,nombre:'Campera Infantil',precio:145000,cat:'ninos',img:'images/7.png',tallas:['4','6','8','10']},
+      {id:26,nombre:'Jersey Femenino',precio:160000,cat:'damas',img:'images/8.png',tallas:['XS','S','M','L']},
+      {id:27,nombre:'Playera Basic',precio:98000,cat:'caballeros',img:'images/9.png',tallas:['S','M','L','XL']},
+      {id:28,nombre:'Set Casual Niño',precio:115000,cat:'ninos',img:'images/c1.png',tallas:['4','6','8','10','12']}
+    ];
 
-    function formatPrice(n) {
-      return '$' + n.toLocaleString('es-CO');
+    var filtroActual = 'todos';
+    var textoCatalogo = '';
+
+    function productosVisibles() {
+      return PRODUCTOS.filter(function(product) {
+        var categoryFilter = ['damas', 'caballeros', 'ninos', 'ninas'].indexOf(filtroActual) >= 0;
+        var categoryMatch = !categoryFilter || product.cat === filtroActual;
+        var specialMatch = filtroActual !== 'destacados' && filtroActual !== 'ofertas' || (filtroActual === 'destacados' ? product.nuevo : product.precio < 100000);
+        var textMatch = !textoCatalogo || product.nombre.toLowerCase().indexOf(textoCatalogo.toLowerCase()) >= 0;
+        return categoryMatch && specialMatch && textMatch;
+      });
     }
 
-    // Seleccionar talla
+    function filtrarCatalogo(filter, button) {
+      filtroActual = filter;
+      document.querySelectorAll('.catalog-filter').forEach(function(item) { item.classList.remove('active'); });
+      button.classList.add('active');
+      renderCatalog();
+    }
+
+    function buscarCatalogo(value) {
+      textoCatalogo = value.trim();
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      var grid = document.getElementById('productGrid');
+      if (!grid) return;
+      var visible = productosVisibles();
+      grid.innerHTML = visible.length ? visible.map(function(product) {
+        var tallas = (product.tallas || []).map(function(talla) {
+          return '<button class="talla-btn" onclick="selectTalla(this)">' + talla + '</button>';
+        }).join('');
+        return '<div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 mb-4 d-flex">'
+          + '<div class="glasses_box w-100" data-id="' + product.id + '" data-name="' + product.nombre + '" data-price="' + product.precio + '">'
+          + '<figure><img src="' + product.img + '" class="img-fluid" alt="' + product.nombre + '" onerror="this.style.display=\'none\';" /></figure>'
+          + '<div class="glasses_box_body">'
+          + '<p class="product-name">' + product.nombre + '</p>'
+          + '<p class="product-price"><span class="blu">$</span>' + Number(product.precio).toLocaleString('es-CO') + '</p>'
+          + '<button class="btn-cart" style="margin-bottom:10px;" onclick="abrirDetalle(' + product.id + ')"><i class="fa fa-eye"></i> Ver detalle</button>'
+          + '<p class="talla-label">Talla</p>'
+          + '<div class="tallas">' + tallas + '</div>'
+          + '<button class="btn-cart" onclick="addToCart(this)"><i class="fa fa-shopping-bag"></i> Agregar al carrito</button>'
+          + '</div></div></div>';
+      }).join('') : '<div class="col-12 text-center"><p class="text-muted">No hay productos para esta búsqueda.</p></div>';
+    }
+
+    function abrirDetalle(id) {
+      var product = PRODUCTOS.find(function(item) { return Number(item.id) === Number(id); });
+      if (!product) return;
+      document.getElementById('detailImage').src = product.img;
+      document.getElementById('detailImage').alt = product.nombre;
+      document.getElementById('detailCategory').textContent = product.cat;
+      document.getElementById('detailName').textContent = product.nombre;
+      document.getElementById('detailPrice').textContent = '$' + Number(product.precio).toLocaleString('es-CO');
+      document.getElementById('detailDescription').textContent = product.descripcion || 'Prenda MODAZZ diseñada para combinar estilo, comodidad y versatilidad.';
+      document.getElementById('detailSizes').innerHTML = (product.tallas || []).map(function(size) { return '<span class="talla-btn" style="cursor:default;">' + size + '</span>'; }).join('') || '<span class="text-muted">Talla única</span>';
+      document.getElementById('detailStock').textContent = product.tallas && product.tallas.length ? 'Disponible en ' + product.tallas.length + ' tallas' : 'Consultar disponibilidad';
+      document.getElementById('detailAdd').onclick = function() { var card = document.querySelector('.glasses_box[data-id="' + product.id + '"]'); if (card) addToCart(card.querySelector('.btn-cart:last-child')); };
+      document.getElementById('detailOverlay').style.display = 'flex';
+    }
+
+    function cerrarDetalle(event) {
+      if (!event || event.target.id === 'detailOverlay') document.getElementById('detailOverlay').style.display = 'none';
+    }
+
+    function cargarProductosDesdeApi() {
+      fetch('api/productos.php', { credentials: 'include' })
+        .then(function(response) { return response.json(); })
+        .then(function(data) {
+          if (!data.ok || !Array.isArray(data.productos)) return;
+          PRODUCTOS = data.productos.map(function(product) {
+            return {
+              id: Number(product.id),
+              nombre: product.nombre,
+              precio: Number(product.precio),
+              cat: product.categoria === 'hombres' ? 'caballeros' : (product.categoria === 'niños' ? 'ninos' : (product.categoria === 'niñas' ? 'ninas' : product.categoria)),
+              img: product.imagen || 'images/b1.jfif',
+              tallas: (product.tallas || []).filter(function(talla) { return Number(talla.stock) > 0; }).map(function(talla) { return talla.talla; }),
+              descripcion: product.descripcion || '',
+              nuevo: Number(product.nuevo) === 1
+            };
+          });
+          renderCatalog();
+        })
+        .catch(function() {
+          showToast('No se pudo actualizar el catálogo. Mostrando productos disponibles.', true);
+        });
+    }
+
+    function loadCart() {
+      try {
+        return JSON.parse(localStorage.getItem('modazz_cart') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    var cart = loadCart();
+
+    function saveCart() {
+      localStorage.setItem('modazz_cart', JSON.stringify(cart));
+    }
+
+    function updateCartBadge() {
+      var badge = document.getElementById('cartBadge');
+      if (!badge) return;
+      var total = cart.reduce(function(sum, item) {
+        return sum + (Number(item.qty) || 0);
+      }, 0);
+      badge.textContent = total;
+      badge.style.display = total > 0 ? 'inline-flex' : 'none';
+    }
+
     function selectTalla(btn) {
       var tallas = btn.closest('.tallas').querySelectorAll('.talla-btn');
       tallas.forEach(function(b) { b.classList.remove('selected'); });
       btn.classList.add('selected');
     }
 
-    // Agregar al carrito
     function addToCart(btn) {
       var card = btn.closest('.glasses_box');
-      var tallaSel = card.querySelector('.talla-btn.selected');
+      var buttons = card.querySelectorAll('.talla-btn');
+      var tallaSel = card.querySelector('.talla-btn.selected') || buttons[0];
 
       if (!tallaSel) {
-        showToast('⚠ Elige una talla primero', true);
+        showToast('Elige una talla primero', true);
         return;
       }
 
-      var id    = card.dataset.id;
-      var name  = card.dataset.name;
-      var price = parseInt(card.dataset.price);
+      var id = card.dataset.id;
+      var name = card.dataset.name;
+      var price = parseInt(card.dataset.price, 10) || 0;
       var talla = tallaSel.textContent.trim();
-      var key   = id + '-' + talla;
+      var key = id + '-' + talla;
 
-      var existing = cart.find(function(i) { return i.key === key; });
+      var existing = cart.find(function(item) { return item.key === key; });
       if (existing) {
-        existing.qty++;
+        existing.qty += 1;
       } else {
         cart.push({ key: key, id: id, name: name, price: price, talla: talla, qty: 1 });
       }
 
-      renderCart();
-      showToast('<span class="toast-rosa">' + name + '</span> talla ' + talla + ' agregado ✓');
+      saveCart();
+      updateCartBadge();
+      showToast(name + ' talla ' + talla + ' agregado ✓');
 
-      // Feedback visual en botón
       btn.classList.add('added');
       btn.innerHTML = '<i class="fa fa-check"></i> ¡Agregado!';
       setTimeout(function() {
         btn.classList.remove('added');
         btn.innerHTML = '<i class="fa fa-shopping-bag"></i> Agregar al carrito';
       }, 1800);
+
+      setTimeout(function() {
+        window.location.href = 'tienda.html';
+      }, 700);
     }
 
-    // Cambiar cantidad
-    function changeQty(key, delta) {
-      var item = cart.find(function(i) { return i.key === key; });
-      if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) {
-        cart = cart.filter(function(i) { return i.key !== key; });
-      }
-      renderCart();
-    }
-
-    // Eliminar item
-    function removeItem(key) {
-      cart = cart.filter(function(i) { return i.key !== key; });
-      renderCart();
-    }
-
-    // Vaciar carrito
-    function clearCart() {
-      cart = [];
-      renderCart();
-    }
-
-    // Renderizar carrito
-    function renderCart() {
-      var itemsEl  = document.getElementById('cartItems');
-      var emptyEl  = document.getElementById('cartEmpty');
-      var footerEl = document.getElementById('cartFooter');
-      var badge    = document.getElementById('cartBadge');
-      var totalEl  = document.getElementById('cartTotal');
-
-      // Calcular totales
-      var totalItems = cart.reduce(function(s, i) { return s + i.qty; }, 0);
-      var totalPrice = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
-
-      // Badge
-      if (totalItems > 0) {
-        badge.style.display = 'flex';
-        badge.textContent = totalItems;
-      } else {
-        badge.style.display = 'none';
-      }
-
-      // Items vacíos
-      if (cart.length === 0) {
-        emptyEl.style.display  = 'flex';
-        footerEl.style.display = 'none';
-        // Limpiar items dinámicos
-        var dynamics = itemsEl.querySelectorAll('.cart-item');
-        dynamics.forEach(function(el) { el.remove(); });
-        return;
-      }
-
-      emptyEl.style.display  = 'none';
-      footerEl.style.display = 'block';
-      totalEl.textContent    = formatPrice(totalPrice);
-
-      // Re-renderizar items
-      var dynamics = itemsEl.querySelectorAll('.cart-item');
-      dynamics.forEach(function(el) { el.remove(); });
-
-      cart.forEach(function(item) {
-        var div = document.createElement('div');
-        div.className = 'cart-item';
-        div.innerHTML =
-          '<div class="cart-item-img"><i class="fa fa-tshirt"></i></div>' +
-          '<div class="cart-item-info">' +
-            '<div class="cart-item-name">' + item.name + '</div>' +
-            '<div class="cart-item-talla">Talla: ' + item.talla + '</div>' +
-            '<div class="cart-item-price">' + formatPrice(item.price) + '</div>' +
-            '<div class="cart-item-controls">' +
-              '<button class="qty-btn" onclick="changeQty(\'' + item.key + '\', -1)">−</button>' +
-              '<span class="qty-num">' + item.qty + '</span>' +
-              '<button class="qty-btn" onclick="changeQty(\'' + item.key + '\', 1)">+</button>' +
-              '<button class="cart-item-remove" onclick="removeItem(\'' + item.key + '\')" title="Eliminar"><i class="fa fa-trash"></i></button>' +
-            '</div>' +
-          '</div>';
-        itemsEl.appendChild(div);
-      });
-    }
-
-    // Checkout por WhatsApp
-    function checkout() {
-      if (cart.length === 0) return;
-      var msg = '🛍 *Pedido MODAZZ*\n\n';
-      cart.forEach(function(item) {
-        msg += '• ' + item.name + ' — Talla ' + item.talla + ' x' + item.qty + ' = ' + formatPrice(item.price * item.qty) + '\n';
-      });
-      var total = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
-      msg += '\n*Total: ' + formatPrice(total) + '*';
-      msg += '\n\n¡Hola! Quisiera hacer este pedido 😊';
-      var url = 'https://wa.me/573219720497?text=' + encodeURIComponent(msg);
-      window.open(url, '_blank');
-    }
-
-    // Abrir / cerrar carrito
-    function openCart() {
-      document.getElementById('cartDrawer').classList.add('open');
-      document.getElementById('cartOverlay').classList.add('open');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeCart() {
-      document.getElementById('cartDrawer').classList.remove('open');
-      document.getElementById('cartOverlay').classList.remove('open');
-      document.body.style.overflow = '';
-    }
-    document.getElementById('cartClose').addEventListener('click', closeCart);
-    document.getElementById('cartOverlay').addEventListener('click', closeCart);
-
-    // Toast
     function showToast(msg, warn) {
       var t = document.getElementById('toastNotif');
+      if (!t) return;
       t.innerHTML = msg;
       t.style.background = warn ? '#c0392b' : '#1a1a1a';
       t.classList.add('show');
       setTimeout(function() { t.classList.remove('show'); }, 2800);
     }
+
+    renderCatalog();
+    cargarProductosDesdeApi();
+    updateCartBadge();
   </script>
 </body>
 </html>

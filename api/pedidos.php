@@ -64,7 +64,10 @@ switch ($method) {
         $cupon   = trim($b['cupon'] ?? '');
 
         if (!$nombre || !$email || !$dir) error_json('Completa nombre, correo y dirección.');
-        if (!in_array($metodo, ['Tarjeta', 'PSE', 'Nequi', 'Daviplata'])) error_json('Método de pago inválido.');
+        $metodoNormalizado = in_array($metodo, ['Tarjeta', 'Tarjeta de débito'], true) ? 'Tarjeta de débito' : $metodo;
+        if (!in_array($metodoNormalizado, ['Tarjeta de débito', 'PSE', 'Nequi', 'Daviplata', 'WhatsApp'])) {
+            error_json('Método de pago inválido.');
+        }
         if (!$items || !is_array($items)) error_json('El carrito está vacío.');
 
         $pdo->exec("CREATE TABLE IF NOT EXISTS pagos (
@@ -107,7 +110,7 @@ switch ($method) {
         $pdo->beginTransaction();
         $pdo->prepare('INSERT INTO pedidos (id, usuario_id, email_cliente, nombre_cliente, direccion, metodo_pago, subtotal, envio, descuento, total, estado)
                        VALUES (?,?,?,?,?,?,?,?,?,?,\'Pendiente\')')
-            ->execute([$numPedido, $usuarioId, $email, $nombre, $dir, $metodo, $subtotal, $envio, $descuento, $total]);
+            ->execute([$numPedido, $usuarioId, $email, $nombre, $dir, $metodoNormalizado, $subtotal, $envio, $descuento, $total]);
 
         $stmtItem = $pdo->prepare('INSERT INTO pedido_items (pedido_id, producto_id, nombre_producto, talla, cantidad, precio_unitario) VALUES (?,?,?,?,?,?)');
         foreach ($items as $it) {
@@ -115,7 +118,7 @@ switch ($method) {
         }
         $referenciaPago = 'MODAZZ-PAY-' . strtoupper(substr(uniqid(), -8));
         $pdo->prepare('INSERT INTO pagos (pedido_id, referencia, metodo, monto, estado) VALUES (?,?,?,?,?)')
-            ->execute([$numPedido, $referenciaPago, $metodo, $total, 'Pendiente']);
+            ->execute([$numPedido, $referenciaPago, $metodoNormalizado, $total, 'Pendiente']);
         $pdo->commit();
 
         responder(['ok' => true, 'pedido' => pedido_con_items($pdo, $numPedido), 'pago' => [

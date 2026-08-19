@@ -129,24 +129,6 @@ CREATE TABLE IF NOT EXISTS pedido_items (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================
--- Tabla: pagos
--- ============================================
-CREATE TABLE IF NOT EXISTS pagos (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    pedido_id VARCHAR(50) NOT NULL,
-    referencia VARCHAR(80) UNIQUE NOT NULL,
-    metodo VARCHAR(50) NOT NULL,
-    monto DECIMAL(10, 2) NOT NULL,
-    estado VARCHAR(20) NOT NULL DEFAULT 'Pendiente',
-    transaccion_id VARCHAR(100),
-    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    actualizado TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (pedido_id) REFERENCES pedidos(id) ON DELETE CASCADE,
-    INDEX idx_pago_pedido (pedido_id),
-    INDEX idx_pago_estado (estado)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ============================================
 -- Tabla: cupones
 -- ============================================
 CREATE TABLE IF NOT EXISTS cupones (
@@ -205,6 +187,43 @@ INSERT INTO producto_tallas (producto_id, talla, stock) VALUES
 (5, '8', 15),
 (5, '10', 10)
 ON DUPLICATE KEY UPDATE stock=stock;
+
+-- Catalogo ampliado: damas, caballeros, ninos y ninas
+INSERT INTO productos (nombre, precio, categoria, imagen, descripcion, nuevo, activo)
+SELECT nuevos.nombre, nuevos.precio, nuevos.categoria, nuevos.imagen, nuevos.descripcion, nuevos.nuevo, 1
+FROM (
+    SELECT 'Vestido Floral Midi' nombre, 125000 precio, 'damas' categoria, 'images/a1.jpeg' imagen, 'Vestido ligero con estampado floral para ocasiones especiales.' descripcion, 1 nuevo
+    UNION ALL SELECT 'Chaqueta Denim Femenina', 155000, 'damas', 'images/a2.jpeg', 'Chaqueta denim versatil para looks urbanos.', 0
+    UNION ALL SELECT 'Blusa Satinada', 89000, 'damas', 'images/p4.png', 'Blusa satinada de corte elegante.', 1
+    UNION ALL SELECT 'Camisa Oxford Premium', 119000, 'caballeros', 'images/f2.png', 'Camisa Oxford de corte moderno.', 1
+    UNION ALL SELECT 'Jean Recto Masculino', 145000, 'caballeros', 'images/6.png', 'Jean recto resistente para uso diario.', 0
+    UNION ALL SELECT 'Buzo Urbano Hombre', 135000, 'caballeros', 'images/10.png', 'Buzo comodo de estilo urbano.', 1
+    UNION ALL SELECT 'Conjunto Deportivo Nino', 78000, 'ninos', 'images/c1.png', 'Conjunto deportivo comodo para ninos.', 1
+    UNION ALL SELECT 'Chaqueta Infantil', 99000, 'ninos', 'images/7.png', 'Chaqueta liviana para dias frescos.', 0
+    UNION ALL SELECT 'Pantalon Jogger Nino', 69000, 'ninos', 'images/c2.png', 'Jogger infantil flexible y comodo.', 0
+    UNION ALL SELECT 'Vestido Infantil', 85000, 'ninas', 'images/4.png', 'Vestido colorido y comodo para ninas.', 1
+    UNION ALL SELECT 'Conjunto Casual Nina', 92000, 'ninas', 'images/11.png', 'Conjunto casual para uso diario.', 0
+    UNION ALL SELECT 'Falda Infantil', 65000, 'ninas', 'images/5.png', 'Falda infantil de corte alegre.', 1
+) nuevos
+WHERE NOT EXISTS (SELECT 1 FROM productos existente WHERE existente.nombre = nuevos.nombre);
+
+INSERT IGNORE INTO producto_tallas (producto_id, talla, stock)
+SELECT p.id, t.talla, t.stock
+FROM productos p
+JOIN (
+    SELECT 'Vestido Floral Midi' nombre, 'XS' talla, 8 stock UNION ALL SELECT 'Vestido Floral Midi', 'S', 12 UNION ALL SELECT 'Vestido Floral Midi', 'M', 10 UNION ALL SELECT 'Vestido Floral Midi', 'L', 6
+    UNION ALL SELECT 'Chaqueta Denim Femenina', 'S', 10 UNION ALL SELECT 'Chaqueta Denim Femenina', 'M', 12 UNION ALL SELECT 'Chaqueta Denim Femenina', 'L', 8 UNION ALL SELECT 'Chaqueta Denim Femenina', 'XL', 4
+    UNION ALL SELECT 'Blusa Satinada', 'XS', 8 UNION ALL SELECT 'Blusa Satinada', 'S', 10 UNION ALL SELECT 'Blusa Satinada', 'M', 10 UNION ALL SELECT 'Blusa Satinada', 'L', 6
+    UNION ALL SELECT 'Camisa Oxford Premium', 'S', 8 UNION ALL SELECT 'Camisa Oxford Premium', 'M', 12 UNION ALL SELECT 'Camisa Oxford Premium', 'L', 10 UNION ALL SELECT 'Camisa Oxford Premium', 'XL', 5
+    UNION ALL SELECT 'Jean Recto Masculino', 'S', 7 UNION ALL SELECT 'Jean Recto Masculino', 'M', 10 UNION ALL SELECT 'Jean Recto Masculino', 'L', 9 UNION ALL SELECT 'Jean Recto Masculino', 'XL', 4
+    UNION ALL SELECT 'Buzo Urbano Hombre', 'S', 8 UNION ALL SELECT 'Buzo Urbano Hombre', 'M', 12 UNION ALL SELECT 'Buzo Urbano Hombre', 'L', 8 UNION ALL SELECT 'Buzo Urbano Hombre', 'XL', 5
+    UNION ALL SELECT 'Conjunto Deportivo Nino', '4', 10 UNION ALL SELECT 'Conjunto Deportivo Nino', '6', 12 UNION ALL SELECT 'Conjunto Deportivo Nino', '8', 10 UNION ALL SELECT 'Conjunto Deportivo Nino', '10', 8
+    UNION ALL SELECT 'Chaqueta Infantil', '4', 8 UNION ALL SELECT 'Chaqueta Infantil', '6', 10 UNION ALL SELECT 'Chaqueta Infantil', '8', 8 UNION ALL SELECT 'Chaqueta Infantil', '10', 6
+    UNION ALL SELECT 'Pantalon Jogger Nino', '4', 10 UNION ALL SELECT 'Pantalon Jogger Nino', '6', 10 UNION ALL SELECT 'Pantalon Jogger Nino', '8', 8 UNION ALL SELECT 'Pantalon Jogger Nino', '10', 6
+    UNION ALL SELECT 'Vestido Infantil', '4', 8 UNION ALL SELECT 'Vestido Infantil', '6', 10 UNION ALL SELECT 'Vestido Infantil', '8', 8 UNION ALL SELECT 'Vestido Infantil', '10', 5
+    UNION ALL SELECT 'Conjunto Casual Nina', '4', 10 UNION ALL SELECT 'Conjunto Casual Nina', '6', 10 UNION ALL SELECT 'Conjunto Casual Nina', '8', 8 UNION ALL SELECT 'Conjunto Casual Nina', '10', 5
+    UNION ALL SELECT 'Falda Infantil', '4', 8 UNION ALL SELECT 'Falda Infantil', '6', 10 UNION ALL SELECT 'Falda Infantil', '8', 8 UNION ALL SELECT 'Falda Infantil', '10', 5
+) t ON t.nombre = p.nombre;
 
 -- Insertar cupones de ejemplo
 INSERT INTO cupones (codigo, tipo, valor, activo, vigencia, usos_max) VALUES

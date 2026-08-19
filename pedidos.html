@@ -150,52 +150,8 @@
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    function getSesion(){try{return JSON.parse(localStorage.getItem('modazz_sesion')||'null');}catch(e){return null;}}
-    function esAdmin(){ var s=getSesion(); return !!(s&&s.rol==='Administrador'); }
-    function getPedidos(){try{return JSON.parse(localStorage.getItem('modazz_pedidos')||'[]');}catch(e){return[];}}
-    function fmtCOP(n){return'$'+Math.round(n).toLocaleString('es-CO');}
-
-    function renderPedidos(){
-      var sesion=getSesion();
-      var todos=getPedidos();
-      var lista=document.getElementById('listaPedidos');
-      var aviso=document.getElementById('avisoSesion');
-      var admin=esAdmin();
-      var propios;
-      if(admin){
-        aviso.style.display='none';
-        propios=todos;
-      } else if(sesion){
-        aviso.style.display='none';
-        propios=todos.filter(function(p){return p.email===sesion.email;});
-      } else {
-        aviso.style.display='block';
-        propios=[];
-      }
-      if(!propios.length){
-        lista.innerHTML='<div class="vacio"><i class="fa fa-shopping-bag"></i><p>'+(admin?'Aún no hay pedidos registrados en el sistema.':'Aún no tienes pedidos registrados.')+'</p></div>';
-        return;
-      }
-      lista.innerHTML=propios.slice().reverse().map(function(p){
-        var estadoClase=p.estado.replace(' ','-');
-        var items=p.items.map(function(it){return it.nombre+' ×'+it.qty;}).join(', ');
-        var clienteLinea=admin?'<div class="pedido_fecha">Cliente: '+p.email+'</div>':'';
-        return '<div class="pedido_card">'
-          +'<div class="pedido_top">'
-          +'<div><div class="pedido_id">#'+p.id+'</div><div class="pedido_fecha">Realizado el '+p.fecha+'</div>'+clienteLinea+'</div>'
-          +'<span class="badge-estado badge-'+estadoClase+'">'+p.estado+'</span>'
-          +'</div>'
-          +'<div class="pedido_items">'+items+'</div>'
-          +'<div class="pedido_bottom">'
-          +'<span class="pedido_pago"><i class="fa fa-credit-card"></i> '+p.pago+'</span>'
-          +'<span class="pedido_total">'+fmtCOP(p.total)+'</span>'
-          +'</div></div>';
-      }).join('');
-    }
-
     window.addEventListener('load',function(){var l=document.getElementById('loaderBg');l.classList.add('hide');setTimeout(function(){l.style.display='none';},600);});
     window.addEventListener('scroll',function(){document.getElementById('mainHeader').classList.toggle('scrolled',window.scrollY>60);});
-    document.addEventListener('DOMContentLoaded',renderPedidos);
   </script>
   <script src="/MODAZZ/js/historial-db.js"></script>
 </body>
